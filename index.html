@@ -511,6 +511,14 @@ class Component extends DCLogic {
     this.setState({ tab: t, prev: null, fast: true, err: '' });
     if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  submit() {
+    const v = this.state.v, url = 'https://script.google.com/macros/s/AKfycbyL3v6KI3UrIqT2R_BxuEqoneaKKT3pPCedJ4Rv8qA_Td4P4YDxb5KuMUzz4N7S1oI2/exec';
+    if (this.sent) return; this.sent = true;
+    try {
+      const body = new URLSearchParams({ name: (v.name || '').trim(), email: (v.email || '').trim(), role: (v.role || '').trim(), org: (v.org || '').trim() });
+      fetch(url, { method: 'POST', mode: 'no-cors', body: body }).catch(() => {});
+    } catch (e) {}
+  }
   go(n) {
     const s = this.state.step; if (n === s) return;
     clearTimeout(this.timer);
@@ -541,7 +549,7 @@ class Component extends DCLogic {
       hasGreet: !!first && c.id === 'email', greet: 'Thank you, ' + first,
       label: c.label, hint: c.hint || '', words: (c.label || '').split(' ').map((w, k) => ({ w: w, cls: 'ink k' + Math.min(k, 13) })), type: c.type, ac: c.ac, inputId: 'p-' + c.id, value: v[c.id] || '', hasErr: !!this.state.err && i === s,
       primaryLabel: c.kind === 'confirm' ? 'Reserve my seat' : 'Continue',
-      primary: c.kind === 'confirm' ? () => this.go(s + 1) : () => this.next(),
+      primary: c.kind === 'confirm' ? () => { this.submit(); this.go(s + 1); } : () => this.next(),
       onInput: (e) => this.setState({ v: Object.assign({}, this.state.v, { [c.id]: e.target.value }), err: '' }),
       onKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.next(); } }
     }));
