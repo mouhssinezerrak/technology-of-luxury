@@ -38,7 +38,7 @@ function doPost(e) {
     }
 
     const sheet = sheet_();
-    const first = name.split(/\s+/)[0];
+    const first = cap_(name.split(/\s+/)[0]);
     const already = sheet.getRange(2, 4, Math.max(sheet.getLastRow() - 1, 1), 1)
       .getValues().some(function (r) { return String(r[0]).toLowerCase() === email; });
 
@@ -98,6 +98,7 @@ function sheet_() {
   return sh;
 }
 
+function cap_(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
 function clean_(v, max) { return String(v || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max); }
 function escape_(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
