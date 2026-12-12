@@ -421,6 +421,9 @@ class Component extends DCLogic {
     };
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    { const dt = Math.min(.05, Math.max(0, t - (S.lt ?? t))); S.lt = t; S.bo = (S.bo || 0) + ((this.hot ? 1 : 0) - (S.bo || 0)) * (1 - Math.exp(-dt * (this.hot ? 1.6 : 1.1))); S.oph = (S.oph || 0) + dt * .16 * (1 + 3.2 * S.bo); }
+    const bo = S.bo || 0;
+    if (!S.shine) { const big = S.stars.filter((q) => q.r > .55 && q.y < HOR - 30).sort(() => Math.random() - .5); const pool = big.length >= 7 ? big : S.stars.slice().sort(() => Math.random() - .5); pool.slice(0, 7).forEach((q, i) => { q.sh = 1; q.shp = ((lo, hi) => lo + Math.random() * (hi - lo))(3.2, 5.6); q.sho = i * 1.7; }); S.shine = 1; }
     const lift = cl(t / 2.2), gh = H * .26;
     const gg = ctx.createLinearGradient(0, HOR - gh, 0, HOR);
     gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(.62, 'rgba(255,255,255,' + (.025 * lift).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(255,255,255,' + (.09 * lift).toFixed(3) + ')');
@@ -435,6 +438,13 @@ class Component extends DCLogic {
       let x = reduce ? s.x : ((s.x + t * 2.2 * (.4 + s.r)) % (W + 20) + W + 20) % (W + 20) - 10, y = s.y + (reduce ? 0 : Math.sin(t * .05 + s.ph) * 3);
       { const sq = mag(x, y); x = sq[0]; y = sq[1]; }
       ctx.fillStyle = 'rgba(' + s.c + ',' + a + ')'; ctx.beginPath(); ctx.arc(x, y, s.r * (1 + .5 * gl), 0, 6.3); ctx.fill();
+      if (s.sh && !reduce) { const pu = .5 - .5 * Math.cos((t + s.sho) * 6.283 / s.shp), k = sm(born) * (.3 + .7 * pu) * (.55 + .45 * bo), R = s.r * (4 + 3 * bo) + 2.5;
+        const hg = ctx.createRadialGradient(x, y, 0, x, y, R); hg.addColorStop(0, 'rgba(255,255,255,' + (.28 * k).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.3); ctx.fill();
+        const Lr = (5 + 9 * bo) * (.5 + .5 * pu) + s.r * 3; ctx.lineWidth = .6; ctx.lineCap = 'round';
+        for (const d of [[1, 0], [0, 1]]) { const lg = ctx.createLinearGradient(x - d[0] * Lr, y - d[1] * Lr, x + d[0] * Lr, y + d[1] * Lr); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, 'rgba(255,255,255,' + (.5 * k).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.strokeStyle = lg; ctx.beginPath(); ctx.moveTo(x - d[0] * Lr, y - d[1] * Lr); ctx.lineTo(x + d[0] * Lr, y + d[1] * Lr); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(255,255,255,' + (.6 * k).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, s.r * (1 + .4 * pu + .3 * bo), 0, 6.3); ctx.fill(); }
       const ry = 2 * HOR - y;
       if (ry < H && a > .18) {
         const fade = 1 - (ry - HOR) / (H - HOR), rx = x + Math.sin(t * .5 + s.ph) * 1.6;
@@ -449,8 +459,6 @@ class Component extends DCLogic {
       if (ry2 < H && al > .15) { const fd = 1 - (ry2 - HOR) / (H - HOR); ctx.fillStyle = 'rgba(255,255,255,' + (al * .45 * fd).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(x + Math.sin(t * .5 + y) * 1.4, ry2, r * 1.15, r * .6, 0, 0, 6.3); ctx.fill(); }
     };
     const ease = (u) => 1 - Math.pow(1 - u, 5), G = S.rg;
-    { const dt = Math.min(.05, Math.max(0, t - (S.lt ?? t))); S.lt = t; S.bo = (S.bo || 0) + ((this.hot ? 1 : 0) - (S.bo || 0)) * (1 - Math.exp(-dt * (this.hot ? 1.6 : 1.1))); S.oph = (S.oph || 0) + dt * .16 * (1 + 3.2 * S.bo); }
-    const bo = S.bo || 0;
     const ringPos = (p) => { const th = p.th + (reduce ? 0 : S.oph), ex = G.rx * Math.cos(th) * (1 + p.rr * .03), ey = G.ry * Math.sin(th) * (1 + p.rr * .1);
       return [G.cx + ex * G.c - ey * G.s, G.cy + ex * G.s + ey * G.c, Math.sin(th)]; };
     const drawRing = (front) => { for (const p of S.ring) { const q = ringPos(p); if ((q[2] > 0) !== front) continue;
