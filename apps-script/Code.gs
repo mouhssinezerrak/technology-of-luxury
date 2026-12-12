@@ -9,7 +9,7 @@
  * 3. Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  *
  * For now this sends the confirmation only. The reminder columns
- * (1 month, 1 week, 1 day, 1 hour before) are left empty for the next step.
+ * (1 week, 1 day, 1 hour before) stay empty until the next step.
  */
 
 const TEMPLATE_URL = 'https://mouhssinezerrak.github.io/technology-of-luxury/email/attendee-confirmation.html';
@@ -20,8 +20,9 @@ const REG = 'REGISTRATIONS';
 const HEAD_ROW = 4;      // the navy header row
 const FIRST_ROW = 5;     // first attendee row
 // Columns: A ID, B Full name, C First name, D Email, E Role, F Organization,
-//          G Registered at, H Notes, I Confirmation, J-M Reminders, N Status
-const COL = { email: 4, notes: 8, confirmation: 9, status: 14 };
+//          G Registered at, H Notes, I Confirmation sent, J 1 week, K 1 day, L 1 hour, M Status
+// Confirmation and reminder cells hold the date and time each email went out.
+const COL = { email: 4, notes: 8, confirmation: 9, week: 10, day: 11, hour: 12, status: 13 };
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Technology of Luxury')
@@ -56,7 +57,7 @@ function doPost(e) {
 
     if (!already) {
       sendConfirmation_(email, first);
-      sh.getRange(row, COL.confirmation).setValue('SENT');
+      sh.getRange(row, COL.confirmation).setValue(new Date());
     } else {
       sh.getRange(row, COL.confirmation).setValue('DUPLICATE');
     }
