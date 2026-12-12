@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Saint Mary's College//The Technology of Luxury//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:technology-of-luxury-2027-04-15@saintmarys
+DTSTAMP:20261212T000000Z
+DTSTART:20270415T180000Z
+DTEND:20270415T185000Z
+SUMMARY:The Technology of Luxury
+DESCRIPTION:Innovation and the Future of Beauty\, Fashion\, Fragrance\, and Jewelry. A live panel hosted by Dr. James Gillespie\, Saint Mary's College. Join on Zoom: the link is in your confirmation email.
+LOCATION:Zoom
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:The Technology of Luxury begins in one hour
+END:VALARM
+END:VEVENT
+END:VCALENDAR
