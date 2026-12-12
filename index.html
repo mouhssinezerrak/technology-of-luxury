@@ -121,7 +121,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 
 <section class="sec" style="position: relative; flex: 1 1 520px; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 34px) clamp(28px, 6vw, 96px); box-sizing: border-box">
 <div aria-hidden="true" class="deskOnly" style="height: 26px"></div>
-<nav class="mob" aria-label="Sections"><div style="display: flex; gap: 28px; border-bottom: 1px solid #000000; padding-bottom: 4px"><button type="button" class="{{tabEvent}}" onClick="{{toEvent}}">Event</button><button type="button" class="{{tabPanel}}" onClick="{{toPanel}}">Panelists</button><button type="button" class="{{tabComm}}" onClick="{{toComm}}">Committee</button></div></nav>
+<nav class="mob" aria-label="Sections"><div style="display: flex; gap: 28px; padding-bottom: 4px"><button type="button" class="{{tabEvent}}" onClick="{{toEvent}}">Event</button><button type="button" class="{{tabPanel}}" onClick="{{toPanel}}">Panelists</button><button type="button" class="{{tabComm}}" onClick="{{toComm}}">Committee</button></div></nav>
 
 
 <sc-if value="{{isEvent}}" hint-placeholder-val="{{ true }}">
