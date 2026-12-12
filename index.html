@@ -98,7 +98,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 </sc-if>
 <sc-if value="{{showChapters}}" hint-placeholder-val="{{ false }}">
 <nav class="deskOnly" aria-label="Progress" style="display: flex; flex-direction: column; margin-top: -70px">
-<sc-for list="{{chapters}}" as="ch" hint-placeholder-count="7"><button type="button" class="{{ch.cls}}" aria-current="{{ch.ac}}" disabled="{{ch.dis}}" onClick="{{ch.go}}"><span class="{{ch.ent}}" style="display: flex; align-items: center; gap: 14px"><span class="cdot" aria-hidden="true"></span><span style="width: 18px">{{ch.num}}</span>{{ch.label}}</span></button></sc-for>
+<sc-for list="{{chapters}}" as="ch" hint-placeholder-count="7"><button type="button" class="{{ch.cls}}" aria-current="{{ch.ac}}" disabled="{{ch.dis}}" onClick="{{ch.go}}"><span class="{{ch.ent}}" style="display: flex; align-items: center; gap: 14px"><span class="cdot" aria-hidden="true"></span><span style="width: 14px">{{ch.num}}</span>{{ch.label}}</span></button></sc-for>
 </nav>
 </sc-if>
 
