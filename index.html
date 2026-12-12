@@ -377,16 +377,13 @@ class Component extends DCLogic {
         [100,170,200,390,.55],[160,170,200,390,.55],[240,170,200,390,.55],[300,170,200,390,.55]];
       const gem = [], seen = {}, gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
       const add = (x, y, r, al) => gem.push({ tx: x, ty: y, sx: W + rnd(-6, 90), sy: rnd(H * .15, H * .85), cxp: rnd(W * .55, W * .95), cyp: rnd(H * .05, H * .95),
-        r: r, b: rnd(2.5, 7), a: al, ph: rnd(0, 6.3), sp: rnd(.5, 1.8), j: rnd(0, 1.7) });
+        r: r, b: rnd(2.5, 7), a: al, ph: rnd(0, 6.3), sp: rnd(.6, 2), j: rnd(0, 1.7) });
       E.forEach((e) => {
         const p0 = P(e[0], e[1]), p1 = P(e[2], e[3]), dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
-        for (let d = rnd(2, 6); d < L - 2; d += rnd(3.5, 11)) {
-          const off = gauss() * 2.2, q = d / L;
-          const big = Math.random() < .12;
-          add(p0[0] + dx * q + nx * off, p0[1] + dy * q + ny * off, big ? rnd(1.1, 1.6) : rnd(.45, 1), (big ? rnd(.8, 1) : rnd(.4, .85)) * e[4]);
-          if (Math.random() < .25) add(p0[0] + dx * q + nx * gauss() * 7, p0[1] + dy * q + ny * gauss() * 7, rnd(.35, .7), rnd(.2, .45) * e[4]);
+        for (let d = rnd(0, 3 * k); d < L; d += rnd(2.2, 4) * k) {
+          const off = rnd(-1, 1) * 2.4 * k, q = d / L;
+          add(p0[0] + dx * q + nx * off, p0[1] + dy * q + ny * off, rnd(.45, 1.1), rnd(.35, .9) * e[4]);
         }
-        [p0, p1].forEach((v) => { const key = Math.round(v[0]) + ',' + Math.round(v[1]); if (!seen[key]) { seen[key] = 1; add(v[0], v[1], rnd(1.4, 1.9), 1); } });
       });
       const ring = [];
       for (let q = 0; q < 320; q++) ring.push({ th: q / 320 * 6.283 + rnd(-.02, .02), rr: rnd(-1, 1), r: rnd(.45, 1.1), a: rnd(.35, .9), sx: rnd(0, W), sy: rnd(0, HOR), ph: rnd(0, 6.3), sp: rnd(.6, 2), j: rnd(0, .8) });
@@ -471,7 +468,7 @@ class Component extends DCLogic {
         const kk = ease(u), m = 1 - kk;
         const x = m * m * p.sx + 2 * m * kk * p.cxp + kk * kk * p.tx, y = m * m * p.sy + 2 * m * kk * p.cyp + kk * kk * p.ty;
         if (kk < .985) { ctx.fillStyle = 'rgba(255,255,255,' + (.16 + .5 * kk).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, p.r + p.b * m, 0, 6.3); ctx.fill(); }
-        else dot(x, y, p.r * 1.1, Math.min(1, p.a * 1.25) * (.82 + .18 * Math.sin(t * p.sp + p.ph)));
+        else dot(x, y, p.r, p.a * (.7 + .3 * Math.sin(t * p.sp + p.ph)));
       }
       drawRing(true);
     }
