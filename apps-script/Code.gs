@@ -67,14 +67,14 @@ function sendConfirmation_(email, first) {
     .split('{{ZOOM_LINK}}').join(ZOOM_LINK)
     .split(encodeURIComponent('{{ZOOM_LINK}}')).join(encodeURIComponent(ZOOM_LINK));
 
-  const text = 'Your seat is reserved, ' + first + '.\n\n'
+  const text = 'Your Seat Is Reserved, ' + first + '.\n\n'
     + 'The Technology of Luxury\nThursday, April 15, 2027, 2:00-2:50 PM ET, live on Zoom.\n\n'
     + 'Join on Zoom: ' + ZOOM_LINK + '\n\n'
     + 'With warm regards,\nDr. James Gillespie, Host\nSaint Mary\'s College, Notre Dame, Indiana';
 
   MailApp.sendEmail({
     to: email,
-    subject: 'Your seat is reserved: The Technology of Luxury',
+    subject: 'Your Seat Is Reserved: The Technology of Luxury',
     body: text,
     htmlBody: html,
     name: SENDER_NAME
