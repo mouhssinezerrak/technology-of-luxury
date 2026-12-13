@@ -46,7 +46,20 @@ const STARS_FOLDER = 'Technology of Luxury stars';
 // mouhssinezerrak+test1@protonmail.com, and so on) receives all five emails at once, even if it signed up before.
 // Set to false before the link goes out, or keep it: it only ever affects your own addresses.
 const TEST_SIGNUPS = true;
-function isTest_(email) { return TEST_SIGNUPS && /^mouhssinezerrak[+@]/i.test(email); }
+function isTest_(email) {
+  if (!TEST_SIGNUPS) return false;
+  if (/^mouhssinezerrak[+@]/i.test(email)) return true;
+  // SETTINGS row whose label starts with "TEST": more addresses, separated by commas (for example James's, for a demo).
+  try {
+    const rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('SETTINGS').getRange('A1:B40').getValues();
+    for (let i = 0; i < rows.length; i++) {
+      if (/^TEST/i.test(String(rows[i][0]).trim())) {
+        return String(rows[i][1]).toLowerCase().split(/[\s,;]+/).indexOf(String(email).trim().toLowerCase()) !== -1;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Technology of Luxury')
