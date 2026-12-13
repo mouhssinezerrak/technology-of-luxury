@@ -381,8 +381,8 @@ class Component extends DCLogic {
       E.forEach((e) => {
         const p0 = P(e[0], e[1]), p1 = P(e[2], e[3]), dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
         for (let d = rnd(0, 3 * k); d < L; d += rnd(2.2, 4) * k) {
-          const off = rnd(-1, 1) * 3.8 * k, q = d / L;
-          add(p0[0] + dx * q + nx * off, p0[1] + dy * q + ny * off, rnd(.45, 1.1), rnd(.25, .65) * e[4]);
+          const off = rnd(-1, 1) * 2.4 * k, q = d / L;
+          add(p0[0] + dx * q + nx * off, p0[1] + dy * q + ny * off, rnd(.45, 1.1), rnd(.35, .9) * e[4]);
         }
       });
       const ring = [];
