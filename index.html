@@ -540,7 +540,7 @@ class Component extends DCLogic {
       { id: 'confirm', kind: 'confirm', chapter: 'Review' }, { id: 'done', kind: 'done' }];
   }
   invite() {
-    const url = 'https://mouhssinezerrak.github.io/technology-of-luxury/';
+    const url = 'https://mouhssinezerrak.github.io/technology-of-luxury/?invite';
     const data = { title: 'The Technology of Luxury', text: 'Join me at The Technology of Luxury, a live panel on how technology is reshaping beauty, fashion, fragrance and jewelry. Thursday, April 15, 2027, 2:00 PM ET, on Zoom. Free to attend.', url: url };
     const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     if (touch && navigator.share) { navigator.share(data).catch(() => {}); return; }
