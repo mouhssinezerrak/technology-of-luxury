@@ -73,7 +73,8 @@ function doPost(e) {
 /** Sends the designed confirmation email. */
 function sendConfirmation_(email, first) {
   const zoom = zoomLink_();
-  const html = UrlFetchApp.fetch(TEMPLATE_URL).getContentText()
+  // The time stamp asks GitHub for a fresh copy, so edits to the design apply at once.
+  const html = UrlFetchApp.fetch(TEMPLATE_URL + '?t=' + Date.now()).getContentText()
     .split('{{FIRST_NAME}}').join(escape_(first))
     .split('{{ZOOM_LINK}}').join(zoom)
     .split(encodeURIComponent('{{ZOOM_LINK}}')).join(encodeURIComponent(zoom));
