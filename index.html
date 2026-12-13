@@ -523,8 +523,20 @@ class Component extends DCLogic {
       S.next = t + S.rnd(4, 13);
     }
     if (this.mq) {
-      const big = this.mq.big, ang = S.rnd(.1, .22);
-      S.shoots.push({ x: S.rnd(W * .3, W * .46), y: S.rnd(H * .275, H * .31), dx: Math.cos(ang), dy: Math.sin(ang), len: big ? S.rnd(W * .78, W * .9) : S.rnd(W * .52, W * .64), dur: big ? 1.05 : S.rnd(.7, .8), w: big ? 2.6 : S.rnd(1.9, 2.2), al: 1, m: 1, t: t });
+      const big = this.mq.big;
+      let m = null;
+      for (let tries = 0; tries < 24 && !m; tries++) {
+        const dir = Math.random() < .5 ? 1 : -1, ang = S.rnd(.08, .55);
+        const len = big ? S.rnd(W * .7, W * .88) : S.rnd(W * .42, W * .64);
+        const x = dir > 0 ? S.rnd(W * .02, W * .6) : S.rnd(W * .4, W * .98), y = S.rnd(H * .04, H * .5);
+        const ey = y + Math.sin(ang) * len * 1.6;
+        if (ey > HOR - 24) continue;                                   // stay above the horizon
+        if (S.lastM && Math.hypot(x - S.lastM.x, y - S.lastM.y) < W * .22) continue;   // never near the last one
+        m = { x: x, y: y, dx: Math.cos(ang) * dir, dy: Math.sin(ang), len: len };
+      }
+      if (!m) m = { x: S.rnd(W * .1, W * .5), y: S.rnd(H * .1, H * .3), dx: Math.cos(.2), dy: Math.sin(.2), len: W * .5 };
+      S.lastM = { x: m.x, y: m.y };
+      S.shoots.push({ x: m.x, y: m.y, dx: m.dx, dy: m.dy, len: m.len, dur: big ? 1.05 : S.rnd(.7, .8), w: big ? 2.6 : S.rnd(1.9, 2.2), al: 1, m: 1, t: t });
       this.mq = null;
     }
     for (let i = S.shoots.length - 1; i >= 0; i--) {
