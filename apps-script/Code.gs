@@ -81,13 +81,16 @@ function sendConfirmation_(email, first) {
     + 'The Technology of Luxury\nThursday, April 15, 2027, 2:00-2:50 PM ET, live on Zoom.\n\n'
     + 'Join on Zoom: ' + zoom + '\n\n'
     + 'With warm regards,\nDr. James Gillespie, Host\nSaint Mary\'s College, Notre Dame, Indiana';
-  MailApp.sendEmail({
+  const msg = {
     to: email,
     subject: 'Your Seat Is Reserved: The Technology of Luxury',
     body: text,
     htmlBody: html,
     name: SENDER_NAME
-  });
+  };
+  const bcc = bcc_();
+  if (bcc) msg.bcc = bcc;
+  MailApp.sendEmail(msg);
 }
 
 /** Sends the confirmation email to you, to check how it looks. */
@@ -110,6 +113,20 @@ function zoomLink_() {
   const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('SETTINGS');
   const v = s ? String(s.getRange('B5').getValue()).trim() : '';
   return v || ZOOM_LINK_DEFAULT;
+}
+
+/** The BCC address from SETTINGS: the row whose label starts with "BCC". Empty means no copy. */
+function bcc_() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('SETTINGS');
+  if (!s) return '';
+  const rows = s.getRange(1, 1, s.getLastRow(), 2).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (/^BCC/i.test(String(rows[i][0]).trim())) {
+      const v = String(rows[i][1]).trim();
+      return /^\S+@\S+\.\S+$/.test(v) ? v : '';
+    }
+  }
+  return '';
 }
 
 function cap_(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
