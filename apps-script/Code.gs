@@ -32,10 +32,10 @@ const BASE = 'https://mouhssinezerrak.github.io/technology-of-luxury/email/';
 // The sequence. Times are UTC (Eastern Daylight Time is UTC-4 in April).
 // window: how long after its time an email may still go out, so a late run never sends a stale reminder.
 const SEQUENCE = [
-  { key: 'week',   col: 10, at: '2027-04-08T14:00:00Z', windowH: 12,  file: 'reminder-1-week.html', subject: 'One Week Until The Technology of Luxury' },       // Apr 8, 10:00 AM ET
-  { key: 'day',    col: 11, at: '2027-04-14T13:00:00Z', windowH: 10,  file: 'reminder-1-day.html',  subject: 'Tomorrow at 2:00 PM ET: The Technology of Luxury' }, // Apr 14, 9:00 AM ET
-  { key: 'hour',   col: 12, at: '2027-04-15T17:00:00Z', windowH: 0.8, file: 'reminder-1-hour.html', subject: 'Starting in One Hour: The Technology of Luxury' },   // Apr 15, 1:00 PM ET
-  { key: 'thanks', col: 14, at: '2027-04-15T20:00:00Z', windowH: 24,  file: 'thank-you.html',       subject: 'Thank You for Joining Us: The Technology of Luxury' } // Apr 15, 4:00 PM ET
+  { key: 'week',   col: 10, at: '2027-04-08T14:00:00Z', windowH: 12,  file: 'reminder-1-week.html', subject: 'ONE WEEK UNTIL THE TECHNOLOGY OF LUXURY' },       // Apr 8, 10:00 AM ET
+  { key: 'day',    col: 11, at: '2027-04-14T13:00:00Z', windowH: 10,  file: 'reminder-1-day.html',  subject: 'TOMORROW AT 2:00 PM ET: THE TECHNOLOGY OF LUXURY' }, // Apr 14, 9:00 AM ET
+  { key: 'hour',   col: 12, at: '2027-04-15T17:00:00Z', windowH: 0.8, file: 'reminder-1-hour.html', subject: 'STARTING IN ONE HOUR: THE TECHNOLOGY OF LUXURY' },   // Apr 15, 1:00 PM ET
+  { key: 'thanks', col: 14, at: '2027-04-15T20:00:00Z', windowH: 24,  file: 'thank-you.html',       subject: 'THANK YOU FOR JOINING US: THE TECHNOLOGY OF LUXURY' } // Apr 15, 4:00 PM ET
 ];
 // Google Drive folder with one star image per person, named by registration ID (REG-2027-001.jpg).
 // The website makes each picture at sign-up; the script saves it here (the folder is created on first use).
@@ -114,7 +114,7 @@ function sendTemplate_(email, first, file, subject, text, opts) {
     .split(encodeURIComponent('{{ZOOM_LINK}}')).join(encodeURIComponent(zoom));
   const msg = { to: email, subject: subject, body: text, name: SENDER_NAME };
   if (html.indexOf('{{STARS_IMAGE}}') !== -1) {
-    if (opts.stars) { html = html.split('{{STARS_IMAGE}}').join('cid:stars'); msg.inlineImages = { stars: opts.stars }; }
+    if (opts.stars) { html = html.split('{{STARS_IMAGE}}').join('cid:stars'); msg.inlineImages = { stars: opts.stars.copyBlob().setName('The Technology of Luxury.jpg') }; }
     else html = html.split('{{STARS_IMAGE}}').join(BASE + 'header-blue.png');
   }
   msg.htmlBody = html;
@@ -125,7 +125,7 @@ function sendTemplate_(email, first, file, subject, text, opts) {
 /** Sends the designed confirmation email. */
 function sendConfirmation_(email, first, stars) {
   const zoom = zoomLink_();
-  sendTemplate_(email, first, 'attendee-confirmation.html', 'Your Seat Is Reserved: The Technology of Luxury',
+  sendTemplate_(email, first, 'attendee-confirmation.html', 'YOUR SEAT IS RESERVED: THE TECHNOLOGY OF LUXURY',
     'Your Seat Is Reserved, ' + first + '.\n\nThe Technology of Luxury\nThursday, April 15, 2027, 2:00-2:50 PM ET, live on Zoom.\n\n'
     + 'Join on Zoom: ' + zoom + '\n\nWith warm regards,\nDr. James Gillespie, Host\nSaint Mary\'s College, Notre Dame, Indiana',
     { stars: stars });
