@@ -13,7 +13,7 @@ Live at https://mouhssinezerrak.github.io/technology-of-luxury/
 | `index.html` | The whole site in one self-contained file. It is built from the design canvas, so don't edit it by hand. |
 | `LaCandelaria.otf` | The site font, used for all text. |
 | `Janelotus.ttf` | The script font for James's signature. |
-| `images/` | Committee photos, favicon, Apple touch icon and `share-v7.png`, the link-preview image. |
+| `images/` | Committee photos, favicon, Apple touch icon and `share-v8.png`, the link-preview image. |
 | `email/attendee-confirmation.html` | The confirmation email template, with `{{FIRST_NAME}}` and `{{ZOOM_LINK}}` placeholders. |
 | `email/header.png`, `email/signature.png` | Images used in the email. |
 | `email/event.ics` | The calendar invitation (18:00–18:50 UTC, with a 1-hour alert). |
