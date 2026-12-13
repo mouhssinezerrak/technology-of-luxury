@@ -37,7 +37,8 @@ const SEQUENCE = [
   { key: 'hour',   col: 12, at: '2027-04-15T17:00:00Z', windowH: 0.8, file: 'reminder-1-hour.html', subject: 'Starting in One Hour: The Technology of Luxury' },   // Apr 15, 1:00 PM ET
   { key: 'thanks', col: 14, at: '2027-04-15T20:00:00Z', windowH: 24,  file: 'thank-you.html',       subject: 'Thank You for Joining Us: The Technology of Luxury' } // Apr 15, 4:00 PM ET
 ];
-// Google Drive folder with one star image per person, named by registration ID (REG-2027-001.png).
+// Google Drive folder with one star image per person, named by registration ID (REG-2027-001.jpg).
+// The website makes each picture at sign-up; the script saves it here (the folder is created on first use).
 // Anyone without an image gets the regular blue header.
 const STARS_FOLDER = 'Technology of Luxury stars';
 
@@ -79,15 +80,16 @@ function doPost(e) {
 
     const first = cap_(name.split(/\s+/)[0]);
     const id = 'REG-2027-' + ('00' + (used + 1)).slice(-3);
+    const stars = starsFromSite_(p.stars, id);
     sh.getRange(row, 1, 1, 7).setValues([[id, name, first, email, role, org, new Date()]]);
     sh.getRange(row, COL.status).setValue('REGISTERED');
 
     if (isTest_(email)) {
-      sendAll_(email, first);
+      sendAll_(email, first, stars);
       sh.getRange(row, COL.confirmation).setValue(new Date());
       sh.getRange(row, COL.notes).setValue('Test: all 5 emails sent');
     } else if (!already) {
-      sendConfirmation_(email, first);
+      sendConfirmation_(email, first, stars);
       sh.getRange(row, COL.confirmation).setValue(new Date());
     } else {
       sh.getRange(row, COL.confirmation).setValue('DUPLICATE');
@@ -121,11 +123,30 @@ function sendTemplate_(email, first, file, subject, text, opts) {
 }
 
 /** Sends the designed confirmation email. */
-function sendConfirmation_(email, first) {
+function sendConfirmation_(email, first, stars) {
   const zoom = zoomLink_();
   sendTemplate_(email, first, 'attendee-confirmation.html', 'Your Seat Is Reserved: The Technology of Luxury',
     'Your Seat Is Reserved, ' + first + '.\n\nThe Technology of Luxury\nThursday, April 15, 2027, 2:00-2:50 PM ET, live on Zoom.\n\n'
-    + 'Join on Zoom: ' + zoom + '\n\nWith warm regards,\nDr. James Gillespie, Host\nSaint Mary\'s College, Notre Dame, Indiana');
+    + 'Join on Zoom: ' + zoom + '\n\nWith warm regards,\nDr. James Gillespie, Host\nSaint Mary\'s College, Notre Dame, Indiana',
+    { stars: stars });
+}
+
+/**
+ * The name-in-stars picture the website drew at sign-up. Only a small JPEG is accepted.
+ * It is saved to the Drive folder (named by registration ID) so the thank-you can use it too.
+ */
+function starsFromSite_(data, id) {
+  try {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(data || ''));
+    if (!m || m[1].length > 400000) return null;
+    const bytes = Utilities.base64Decode(m[1]);
+    if (bytes.length < 2000 || (bytes[0] & 255) !== 0xFF || (bytes[1] & 255) !== 0xD8) return null;
+    const blob = Utilities.newBlob(bytes, 'image/jpeg', id + '.jpg');
+    const it = DriveApp.getFoldersByName(STARS_FOLDER);
+    const folder = it.hasNext() ? it.next() : DriveApp.createFolder(STARS_FOLDER);
+    folder.createFile(blob.copyBlob());
+    return blob;
+  } catch (e) { console.error(e); return null; }
 }
 
 /** Plain-text version of each sequence email, for mail apps that do not show designs. */
@@ -143,8 +164,10 @@ function starsFor_(id) {
   try {
     const folders = DriveApp.getFoldersByName(STARS_FOLDER);
     if (!folders.hasNext()) return null;
-    const files = folders.next().getFilesByName(id + '.png');
-    return files.hasNext() ? files.next().getBlob() : null;
+    const f = folders.next();
+    const files = [id + '.jpg', id + '.png'];
+    for (let i = 0; i < files.length; i++) { const it = f.getFilesByName(files[i]); if (it.hasNext()) return it.next().getBlob(); }
+    return null;
   } catch (e) { return null; }
 }
 
@@ -192,11 +215,11 @@ function turnOffReminders(quiet) {
 }
 
 /** The confirmation, then the three reminders and the thank-you, all at once. Only for tests. */
-function sendAll_(email, first) {
-  sendConfirmation_(email, first);
+function sendAll_(email, first, stars) {
+  const pic = stars || UrlFetchApp.fetch(BASE + 'stars-sample.png').getBlob();
+  sendConfirmation_(email, first, pic);
   SEQUENCE.forEach(function (step) {
-    const stars = step.key === 'thanks' ? UrlFetchApp.fetch(BASE + 'stars-sample.png').getBlob() : null;
-    sendTemplate_(email, first, step.file, 'TEST · ' + step.subject, plain_(step.key, first), { noBcc: true, stars: stars });
+    sendTemplate_(email, first, step.file, 'TEST · ' + step.subject, plain_(step.key, first), { noBcc: true, stars: step.key === 'thanks' ? pic : null });
   });
 }
 
