@@ -73,7 +73,7 @@ a{color:#000000}a:hover{color:#000000}
 .introPad{padding-top:0;margin-top:-10px}
 @keyframes errIn{from{opacity:0}to{opacity:1}}.errIn{display:inline-block;animation:errIn .6s ease both}
 @media (min-width:1080px){.stage{grid-template-rows:minmax(0,1fr)}}.top{}.mob{display:none}
-@media (max-width:1079px){.seam{display:none}.mob{display:block}.introPad{padding-top:0;margin-top:0}.sky{flex-basis:100%!important;min-height:0!important;height:54vh;height:54svh}.deskOnly{display:none!important}.sec{min-height:0!important}.cdBig{font-size:48px!important}.cdTime{font-size:18px!important;margin-bottom:-2px!important}.cdLab{font-size:12px!important;padding-top:0!important}.stage{padding:36px 0 96px!important}}
+@media (max-width:1079px){.seam{display:none}.mob{display:block}.introPad{padding-top:0;margin-top:0}.sky{flex-basis:100%!important;min-height:0!important;height:54vh;height:54svh}.deskOnly{display:none!important}.sec{min-height:0!important}.cdBig{font-size:48px!important}.cdTime{font-size:23px!important;margin-bottom:-2px!important}.cdLab{font-size:12px!important;padding-top:0!important}.cdWrap{margin-bottom:max(0px,calc(6.48vh - 39.7px))!important}.stage{padding:36px 0 96px!important}}
 button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid currentColor;outline-offset:6px}
 .tab{position:relative;background:none;border:0;padding:10px 0;color:#000000;font-family:'La Candelaria',Arial,sans-serif;font-weight:300;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
 .tab::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:1px;background:#000000;transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.22,1,.36,1)}
@@ -111,11 +111,11 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 
 
 
-<div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 22px">
+<div class="cdWrap" style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 22px; margin-bottom: max(0px, calc(12vh - .41 * clamp(60px, 6.2vw, 98px) - clamp(20px, 2.4vw, 34px)))">
 <div class="focusIn2" role="timer" aria-label="Time remaining until the event" style="display: flex; align-items: stretch; gap: 26px">
 <div class="cdBig" style="font-size: clamp(60px, 6.2vw, 98px); line-height: .82; letter-spacing: -0.02em; -webkit-text-stroke: .0184em #000000">{{cd.days}}</div>
 <div class="cdSide" style="display: flex; flex-direction: column; justify-content: space-between; padding: 0">
-<span class="cdLab" style="font-size: clamp(13px, .95vw, 15px); line-height: 1; letter-spacing: .05em; text-transform: uppercase; padding-top: .07em">Days until the event</span>
+<span class="cdLab" style="font-size: clamp(11px, 1.126vw, 17.8px); line-height: 1; letter-spacing: .05em; text-transform: uppercase; padding-top: 0; white-space: nowrap">Days until the event</span>
 <span class="cdTime" style="font-size: clamp(21px, 2.15vw, 34px); line-height: 1; margin-bottom: -.09em"><sc-for list="{{cd.h}}" as="g" hint-placeholder-count="2"><span class="dg"><span class="{{g.cls}}">{{g.ch}}</span><sc-if value="{{g.moved}}" hint-placeholder-val="{{ false }}"><span class="{{g.ocls}}" aria-hidden="true">{{g.old}}</span></sc-if></span></sc-for>h<span aria-hidden="true" style="display: inline-block; width: .5em"></span><sc-for list="{{cd.m}}" as="g" hint-placeholder-count="2"><span class="dg"><span class="{{g.cls}}">{{g.ch}}</span><sc-if value="{{g.moved}}" hint-placeholder-val="{{ false }}"><span class="{{g.ocls}}" aria-hidden="true">{{g.old}}</span></sc-if></span></sc-for>m<span aria-hidden="true" style="display: inline-block; width: .5em"></span><sc-for list="{{cd.s}}" as="g" hint-placeholder-count="2"><span class="dg"><span class="{{g.cls}}">{{g.ch}}</span><sc-if value="{{g.moved}}" hint-placeholder-val="{{ false }}"><span class="{{g.ocls}}" aria-hidden="true">{{g.old}}</span></sc-if></span></sc-for>s</span>
 </div>
 </div>
@@ -407,6 +407,12 @@ class Component extends DCLogic {
       el.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); this.ptr.x = e.clientX - r.left; this.ptr.y = e.clientY - r.top; this.ptr.on = 1; });
       el.addEventListener('pointerleave', () => { this.ptr.on = 0; });
       this.hot = 0; document.addEventListener('pointerover', (e) => { this.hot = e.target && e.target.closest && e.target.closest('.cta') ? 1 : 0; });
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target && e.target.closest && e.target.closest('.cta'); if (!btn || e.button > 0) return;
+        const c = this.cfg()[this.state.step] || {};
+        if (c.kind === 'text' || c.kind === 'area') { const v = (this.state.v[c.id] || '').trim(); if (!c.optional && (!v || (c.type === 'email' && !/^\S+@\S+\.\S+$/.test(v)))) return; }
+        this.mq = { big: c.kind === 'confirm' && !btn.classList.contains('ctaq') }; this.mqAt = performance.now();
+      });
     }
     const P0 = this.ptr || { x: 0, y: 0, on: 0 };
     if (!S.trail) S.trail = [];
@@ -516,13 +522,20 @@ class Component extends DCLogic {
       S.shoots.push({ x: dir > 0 ? S.rnd(W * .02, W * .6) : S.rnd(W * .4, W * .98), y: S.rnd(H * .03, H * .45), dx: Math.cos(ang) * dir, dy: Math.sin(ang), len: S.rnd(W * .16, W * .32), dur: S.rnd(.8, 1.4), w: S.rnd(.8, 1.2), al: S.rnd(.6, .9), t: t });
       S.next = t + S.rnd(4, 13);
     }
+    if (this.mq) {
+      const big = this.mq.big, ang = S.rnd(.1, .22);
+      S.shoots.push({ x: S.rnd(W * .3, W * .46), y: S.rnd(H * .275, H * .31), dx: Math.cos(ang), dy: Math.sin(ang), len: big ? S.rnd(W * .78, W * .9) : S.rnd(W * .52, W * .64), dur: big ? 1.05 : S.rnd(.7, .8), w: big ? 2.6 : S.rnd(1.9, 2.2), al: 1, m: 1, t: t });
+      this.mq = null;
+    }
     for (let i = S.shoots.length - 1; i >= 0; i--) {
       const s = S.shoots[i], k = (t - s.t) / (s.dur || 1.25);
       if (k >= 1) { S.shoots.splice(i, 1); continue; }
-      const hx = s.x + s.dx * s.len * k * 1.6, hy = s.y + s.dy * s.len * k * 1.6, tl = s.len * .5 * Math.sin(k * Math.PI);
-      const g = ctx.createLinearGradient(hx, hy, hx - s.dx * tl, hy - s.dy * tl), al = Math.sin(k * Math.PI) * (s.al || .5);
+      const env = s.m ? Math.min(1, k / .02) * Math.pow(1 - k, 1.1) : Math.sin(k * Math.PI);
+      const hx = s.x + s.dx * s.len * k * 1.6, hy = s.y + s.dy * s.len * k * 1.6, tl = s.m ? Math.min(s.len * .5 * (1 - .35 * k), s.len * (k * 1.6 + .3)) : s.len * .5 * Math.sin(k * Math.PI);
+      const g = ctx.createLinearGradient(hx, hy, hx - s.dx * tl, hy - s.dy * tl), al = env * (s.al || .5);
       g.addColorStop(0, 'rgba(255,255,255,' + al + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.strokeStyle = g; ctx.lineWidth = s.w || .7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - s.dx * tl, hy - s.dy * tl); ctx.stroke();
+      if (s.m) { const R = s.w * 5, hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, R); hg.addColorStop(0, 'rgba(255,255,255,' + (al * .55).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, R, 0, 6.3); ctx.fill(); }
     }
   }
   countdown() {
@@ -569,6 +582,7 @@ class Component extends DCLogic {
   go(n) {
     const s = this.state.step; if (n === s) return;
     clearTimeout(this.timer);
+    if (n > s && !(this.mqAt && performance.now() - this.mqAt < 1200)) this.mq = { big: this.cfg()[n] && this.cfg()[n].kind === 'done' };
     this.setState({ prev: s, step: n, dir: n > s ? 1 : -1, err: '' });
     this.timer = setTimeout(() => this.setState({ prev: null }), 1250);
   }
