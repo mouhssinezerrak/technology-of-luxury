@@ -381,9 +381,11 @@ class Component extends DCLogic {
       E.forEach((e) => {
         const p0 = P(e[0], e[1]), p1 = P(e[2], e[3]), dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
         for (let d = rnd(0, 3 * k); d < L; d += rnd(2.2, 4) * k) {
-          const off = rnd(-1, 1) * 2.4 * k, q = d / L;
-          add(p0[0] + dx * q + nx * off, p0[1] + dy * q + ny * off, rnd(.45, 1.1), rnd(.35, .9) * e[4]);
+          const off = rnd(-1, 1) * 2.4 * k, q = d / L, big = Math.random() < .045;
+          add(p0[0] + dx * q + nx * off, p0[1] + dy * q + ny * off, big ? rnd(1.05, 1.45) : rnd(.45, 1.1), (big ? rnd(.75, 1) : rnd(.35, .9)) * e[4]);
+          if (big) gem[gem.length - 1].g = 1;
         }
+        [p0, p1].forEach((v) => { const key = Math.round(v[0]) + ',' + Math.round(v[1]); if (!seen[key]) { seen[key] = 1; add(v[0], v[1], rnd(1.2, 1.6), rnd(.85, 1)); gem[gem.length - 1].g = 1; } });
       });
       const ring = [];
       for (let q = 0; q < 320; q++) ring.push({ th: q / 320 * 6.283 + rnd(-.02, .02), rr: rnd(-1, 1), r: rnd(.45, 1.1), a: rnd(.35, .9), sx: rnd(0, W), sy: rnd(0, HOR), ph: rnd(0, 6.3), sp: rnd(.6, 2), j: rnd(0, .8) });
@@ -468,7 +470,11 @@ class Component extends DCLogic {
         const kk = ease(u), m = 1 - kk;
         const x = m * m * p.sx + 2 * m * kk * p.cxp + kk * kk * p.tx, y = m * m * p.sy + 2 * m * kk * p.cyp + kk * kk * p.ty;
         if (kk < .985) { ctx.fillStyle = 'rgba(255,255,255,' + (.16 + .5 * kk).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, p.r + p.b * m, 0, 6.3); ctx.fill(); }
-        else dot(x, y, p.r, p.a * (.7 + .3 * Math.sin(t * p.sp + p.ph)));
+        else if (!p.g) dot(x, y, p.r, p.a * (.7 + .3 * Math.sin(t * p.sp + p.ph)));
+        else { const pu = .5 + .5 * Math.sin(t * p.sp + p.ph), gb = bo * (.6 + .4 * pu);
+          if (gb > .01 && p.ph < 2.6) { const mq = mag(x, y), R = p.r * (2.4 + 2.6 * gb) + 1.5, hg = ctx.createRadialGradient(mq[0], mq[1], 0, mq[0], mq[1], R);
+            hg.addColorStop(0, 'rgba(255,255,255,' + (.2 * gb).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(mq[0], mq[1], R, 0, 6.3); ctx.fill(); }
+          dot(x, y, p.r * (1 + .25 * gb), Math.min(1, p.a * (.8 + .2 * pu) * (1 + .35 * bo))); }
       }
       drawRing(true);
     }
