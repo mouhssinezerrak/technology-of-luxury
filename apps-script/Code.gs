@@ -10,8 +10,8 @@
  *    Already deployed? Deploy > Manage deployments > pencil > Version: New version > Deploy.
  *    The web app address stays the same, so the site keeps working.
  *
- * For now this sends the confirmation only. The reminder columns
- * (1 week, 1 day, 1 hour before) stay empty until the next step.
+ * 4. To switch the reminders on: menu Technology of Luxury > Turn on reminders.
+ *    It checks every 10 minutes and sends each email once, at the times below.
  */
 
 const TEMPLATE_URL = 'https://mouhssinezerrak.github.io/technology-of-luxury/email/attendee-confirmation.html';
@@ -26,11 +26,28 @@ const FIRST_ROW = 5;     // first attendee row
 // Columns: A ID, B Full name, C First name, D Email, E Role, F Organization,
 //          G Registered at, H Notes, I Confirmation sent, J 1 week, K 1 day, L 1 hour, M Status
 // Confirmation and reminder cells hold the date and time each email went out.
-const COL = { email: 4, notes: 8, confirmation: 9, week: 10, day: 11, hour: 12, status: 13 };
+const COL = { email: 4, notes: 8, confirmation: 9, week: 10, day: 11, hour: 12, status: 13, thanks: 14 };
+const BASE = 'https://mouhssinezerrak.github.io/technology-of-luxury/email/';
+
+// The sequence. Times are UTC (Eastern Daylight Time is UTC-4 in April).
+// window: how long after its time an email may still go out, so a late run never sends a stale reminder.
+const SEQUENCE = [
+  { key: 'week',   col: 10, at: '2027-04-08T14:00:00Z', windowH: 12,  file: 'reminder-1-week.html', subject: 'One Week Until The Technology of Luxury' },       // Apr 8, 10:00 AM ET
+  { key: 'day',    col: 11, at: '2027-04-14T13:00:00Z', windowH: 10,  file: 'reminder-1-day.html',  subject: 'Tomorrow at 2:00 PM ET: The Technology of Luxury' }, // Apr 14, 9:00 AM ET
+  { key: 'hour',   col: 12, at: '2027-04-15T17:00:00Z', windowH: 0.8, file: 'reminder-1-hour.html', subject: 'Starting in One Hour: The Technology of Luxury' },   // Apr 15, 1:00 PM ET
+  { key: 'thanks', col: 14, at: '2027-04-15T20:00:00Z', windowH: 24,  file: 'thank-you.html',       subject: 'Thank You for Joining Us: The Technology of Luxury' } // Apr 15, 4:00 PM ET
+];
+// Google Drive folder with one star image per person, named by registration ID (REG-2027-001.png).
+// Anyone without an image gets the regular blue header.
+const STARS_FOLDER = 'Technology of Luxury stars';
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Technology of Luxury')
     .addItem('Send me a test email', 'testEmail')
+    .addItem('Send me all the emails', 'testAllEmails')
+    .addSeparator()
+    .addItem('Turn on reminders', 'turnOnReminders')
+    .addItem('Turn off reminders', 'turnOffReminders')
     .addToUi();
 }
 
@@ -74,28 +91,105 @@ function doPost(e) {
   }
 }
 
-/** Sends the designed confirmation email. */
-function sendConfirmation_(email, first) {
+/** Fills a template from GitHub and sends it. */
+function sendTemplate_(email, first, file, subject, text, opts) {
+  opts = opts || {};
   const zoom = zoomLink_();
   // The time stamp asks GitHub for a fresh copy, so edits to the design apply at once.
-  const html = UrlFetchApp.fetch(TEMPLATE_URL + '?t=' + Date.now()).getContentText()
+  let html = UrlFetchApp.fetch(BASE + file + '?t=' + Date.now()).getContentText()
     .split('{{FIRST_NAME}}').join(escape_(first))
     .split('{{ZOOM_LINK}}').join(zoom)
     .split(encodeURIComponent('{{ZOOM_LINK}}')).join(encodeURIComponent(zoom));
-  const text = 'Your Seat Is Reserved, ' + first + '.\n\n'
-    + 'The Technology of Luxury\nThursday, April 15, 2027, 2:00-2:50 PM ET, live on Zoom.\n\n'
-    + 'Join on Zoom: ' + zoom + '\n\n'
-    + 'With warm regards,\nDr. James Gillespie, Host\nSaint Mary\'s College, Notre Dame, Indiana';
-  const msg = {
-    to: email,
-    subject: 'Your Seat Is Reserved: The Technology of Luxury',
-    body: text,
-    htmlBody: html,
-    name: SENDER_NAME
-  };
-  const bcc = bcc_();
-  if (bcc) msg.bcc = bcc;
+  const msg = { to: email, subject: subject, body: text, name: SENDER_NAME };
+  if (html.indexOf('{{STARS_IMAGE}}') !== -1) {
+    if (opts.stars) { html = html.split('{{STARS_IMAGE}}').join('cid:stars'); msg.inlineImages = { stars: opts.stars }; }
+    else html = html.split('{{STARS_IMAGE}}').join(BASE + 'header-blue.png');
+  }
+  msg.htmlBody = html;
+  if (!opts.noBcc) { const bcc = bcc_(); if (bcc) msg.bcc = bcc; }
   MailApp.sendEmail(msg);
+}
+
+/** Sends the designed confirmation email. */
+function sendConfirmation_(email, first) {
+  const zoom = zoomLink_();
+  sendTemplate_(email, first, 'attendee-confirmation.html', 'Your Seat Is Reserved: The Technology of Luxury',
+    'Your Seat Is Reserved, ' + first + '.\n\nThe Technology of Luxury\nThursday, April 15, 2027, 2:00-2:50 PM ET, live on Zoom.\n\n'
+    + 'Join on Zoom: ' + zoom + '\n\nWith warm regards,\nDr. James Gillespie, Host\nSaint Mary\'s College, Notre Dame, Indiana');
+}
+
+/** Plain-text version of each sequence email, for mail apps that do not show designs. */
+function plain_(key, first) {
+  const zoom = zoomLink_();
+  const sign = '\n\nDr. James Gillespie, Host\nSaint Mary\'s College, Notre Dame, Indiana';
+  if (key === 'week') return 'One week until we meet, ' + first + '.\n\nThe Technology of Luxury\nThursday, April 15, 2027, 2:00-2:50 PM ET, live on Zoom.\n\nJoin on Zoom: ' + zoom + '\n\nWarmly,' + sign;
+  if (key === 'day') return 'See you tomorrow, ' + first + '.\n\nWe begin tomorrow, Thursday, April 15, at 2:00 PM ET.\n\nJoin on Zoom: ' + zoom + '\n\nUntil tomorrow,' + sign;
+  if (key === 'hour') return 'We begin in one hour, ' + first + '.\n\nThe Technology of Luxury starts today at 2:00 PM ET.\n\nJoin on Zoom: ' + zoom + '\n\nSee you shortly,' + sign;
+  return 'Thank you for joining us, ' + first + '.\n\nIt was a pleasure to have you with us for The Technology of Luxury.\n\nWith gratitude,' + sign;
+}
+
+/** The star image for one person, from the Drive folder, or null. */
+function starsFor_(id) {
+  try {
+    const folders = DriveApp.getFoldersByName(STARS_FOLDER);
+    if (!folders.hasNext()) return null;
+    const files = folders.next().getFilesByName(id + '.png');
+    return files.hasNext() ? files.next().getBlob() : null;
+  } catch (e) { return null; }
+}
+
+/** Runs every 10 minutes once reminders are on. Sends each email once, only inside its window. */
+function checkReminders() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const now = new Date();
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(REG);
+    const last = sh.getLastRow(); if (last < FIRST_ROW) return;
+    const rows = sh.getRange(FIRST_ROW, 1, last - FIRST_ROW + 1, COL.thanks).getValues();
+    const report = [];
+    SEQUENCE.forEach(function (step) {
+      const at = new Date(step.at), end = new Date(at.getTime() + step.windowH * 3600000);
+      if (now < at || now > end) return;
+      let sent = 0, left = 0;
+      rows.forEach(function (r, i) {
+        const email = String(r[COL.email - 1]).trim(), conf = r[COL.confirmation - 1], done = r[step.col - 1], reg = r[6];
+        if (!email || conf === 'DUPLICATE' || !(conf instanceof Date) || done) return;   // no email, duplicate, never confirmed, or already sent
+        if (reg instanceof Date && reg > at) return;                                     // signed up after this email's time
+        if (MailApp.getRemainingDailyQuota() < 2) { left++; return; }                    // daily limit reached; the next run continues
+        const first = String(r[2]).trim() || 'there';
+        sendTemplate_(email, first, step.file, step.subject, plain_(step.key, first),
+          { noBcc: true, stars: step.key === 'thanks' ? starsFor_(String(r[0])) : null });
+        sh.getRange(FIRST_ROW + i, step.col).setValue(new Date());
+        rows[i][step.col - 1] = new Date(); sent++;
+      });
+      if (sent || left) report.push(step.subject + ': ' + sent + ' sent' + (left ? ', ' + left + ' waiting (daily email limit)' : ''));
+    });
+    if (report.length) MailApp.sendEmail(ALWAYS_BCC, 'Technology of Luxury: emails sent', report.join('\n') + '\n\nDetails are in the REGISTRATIONS sheet.');
+  } finally { lock.releaseLock(); }
+}
+
+function turnOnReminders() {
+  turnOffReminders(true);
+  ScriptApp.newTrigger('checkReminders').timeBased().everyMinutes(10).create();
+  try { SpreadsheetApp.getUi().alert('Reminders are on. The script checks every 10 minutes and sends each email at its time.'); } catch (e) {}
+}
+
+function turnOffReminders(quiet) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'checkReminders') ScriptApp.deleteTrigger(t); });
+  if (quiet !== true) { try { SpreadsheetApp.getUi().alert('Reminders are off.'); } catch (e) {} }
+}
+
+/** Sends you all five emails now, with your name, so you can see each one. Nothing is written to the sheet. */
+function testAllEmails() {
+  const me = Session.getActiveUser().getEmail();
+  const first = 'Mouhssine';
+  sendConfirmation_(me, first);
+  SEQUENCE.forEach(function (step) {
+    const stars = step.key === 'thanks' ? UrlFetchApp.fetch(BASE + 'stars-sample.png').getBlob() : null;
+    sendTemplate_(me, first, step.file, 'TEST · ' + step.subject, plain_(step.key, first), { noBcc: true, stars: stars });
+  });
+  try { SpreadsheetApp.getUi().alert('Five test emails sent to ' + me + '.'); } catch (e) {}
 }
 
 /** Sends the confirmation email to you, to check how it looks. */
