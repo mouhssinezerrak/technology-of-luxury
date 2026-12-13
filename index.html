@@ -41,17 +41,21 @@ a{color:#000000}a:hover{color:#000000}
 .dg{position:relative;display:inline-block;width:.62em;text-align:center;line-height:1.15;clip-path:inset(0 -.15em)}.dA,.dB{display:inline-block}.oA,.oB{position:absolute;left:0;right:0;top:0;text-align:center;pointer-events:none}@keyframes dA{from{opacity:0;filter:blur(.06em)}to{opacity:1;filter:none}}@keyframes dB{from{opacity:0;filter:blur(.06em)}to{opacity:1;filter:none}}@keyframes oA{from{opacity:1;filter:none}to{opacity:0;filter:blur(.06em)}}@keyframes oB{from{opacity:1;filter:none}to{opacity:0;filter:blur(.06em)}}.dA{animation:dA .6s cubic-bezier(.4,0,.2,1) both}.dB{animation:dB .6s cubic-bezier(.4,0,.2,1) both}.oA{animation:oA .6s cubic-bezier(.4,0,.2,1) both}.oB{animation:oB .6s cubic-bezier(.4,0,.2,1) both}
 .field{font-family:inherit;-webkit-appearance:none;appearance:none;background:transparent;border:0;color:#000000;outline:none;width:100%;box-sizing:border-box;border-radius:0}
 .field:focus,.field:focus-visible{outline:none;box-shadow:none}
-.cta{display:inline-flex;align-items:center;gap:16px;height:52px;padding:0 40px 0 44px;border:1px solid #000000;border-radius:999px;color:#FFFFFF;background:#000000;transition:background-color .6s cubic-bezier(.16,1,.3,1),color .6s cubic-bezier(.16,1,.3,1),transform .3s cubic-bezier(.16,1,.3,1);font-family:'La Candelaria',Arial,sans-serif;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-.cta:hover{background-color:#FFFFFF;color:#000000}
-.ctaq{background:#FFFFFF;color:#000000}@media (hover:hover){.ctaq:hover{background-color:#000000;color:#FFFFFF}}
+.cta{display:inline-flex;align-items:center;gap:16px;height:52px;padding:0 40px 0 44px;border:1px solid var(--acc);border-radius:999px;color:#FFFFFF;background:var(--acc);transition:border-color 1.4s cubic-bezier(.4,0,.2,1),background-color .6s cubic-bezier(.16,1,.3,1),color .6s cubic-bezier(.16,1,.3,1),transform .3s cubic-bezier(.16,1,.3,1);font-family:'La Candelaria',Arial,sans-serif;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.cta:hover{background-color:#FFFFFF;color:var(--acc)}
+.ctaq{background:#FFFFFF;color:var(--acc)}@media (hover:hover){.ctaq:hover{background-color:var(--acc);color:#FFFFFF}}
 .swp{display:inline-grid}.swp>span{grid-area:1/1;transition:opacity .6s cubic-bezier(.22,1,.36,1),filter .6s cubic-bezier(.22,1,.36,1)}.swp .off{opacity:0;filter:blur(6px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pg{--sky:#000000;--acc:#000000}.pg.blue{--sky:#005099;--acc:#005099}.sky{transition:background-color 1.4s cubic-bezier(.4,0,.2,1)}
+.skyT{position:absolute;right:clamp(28px,4vw,56px);bottom:clamp(20px,2.4vw,34px);z-index:3;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer}
+.skyT i{display:block;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px #FFFFFF;background:#005099;transition:background-color 1.4s cubic-bezier(.4,0,.2,1),box-shadow .5s cubic-bezier(.22,1,.36,1)}
+.pg.blue .skyT i{background:#000000}.skyT:hover i{box-shadow:0 0 0 1px #FFFFFF,0 0 0 5px rgba(255,255,255,.18)}
 .ico{display:inline-grid;align-items:center;justify-items:start}.ico>*{grid-area:1/1}.ico .arr{transition:width .7s cubic-bezier(.16,1,.3,1),opacity .5s cubic-bezier(.22,1,.36,1),filter .5s cubic-bezier(.22,1,.36,1)}.chk{display:block;overflow:visible}.chk path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s cubic-bezier(.4,0,.2,1)}.cp .ico .arr{opacity:0;filter:blur(2px)}.cp .chk path{stroke-dashoffset:0;transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1) .15s}.cta:active{transform:scale(.97)}.cta:active{transform:scale(.97)}
 .arr{position:relative;display:inline-block;width:22px;height:1px;background:currentColor;transition:width .7s cubic-bezier(.16,1,.3,1)}
 .arr::after{content:'';position:absolute;right:0;top:-4px;width:8px;height:8px;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
 .cta:hover .arr{width:40px}
 .field::placeholder{color:#EBEBEB;opacity:1}
-.fwrap{position:relative}.fwrap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#000000;transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.22,1,.36,1)}.fwrap:hover::after,.fwrap:focus-within::after{transform:scaleX(1)}
+.fwrap{position:relative}.fwrap::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.22,1,.36,1)}.fwrap:hover::after,.fwrap:focus-within::after{transform:scaleX(1)}
 .field:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #FFFFFF inset}
 @keyframes ink{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:none}}.ink{display:inline-block;animation:ink 1.1s cubic-bezier(.16,1,.3,1) both}.k0{animation-delay:0.60s}.k1{animation-delay:0.67s}.k2{animation-delay:0.74s}.k3{animation-delay:0.81s}.k4{animation-delay:0.88s}.k5{animation-delay:0.95s}.k6{animation-delay:1.02s}.k7{animation-delay:1.09s}.k8{animation-delay:1.16s}.k9{animation-delay:1.23s}.k10{animation-delay:1.30s}.k11{animation-delay:1.37s}.k12{animation-delay:1.44s}.k13{animation-delay:1.51s}
 @keyframes vanish{0%{opacity:1;filter:none;transform:none}100%{opacity:0;filter:blur(14px);transform:translateY(-18px);visibility:hidden}}.vanish{animation:vanish 1.3s cubic-bezier(.7,0,.3,1) 8.2s both}
@@ -59,7 +63,7 @@ a{color:#000000}a:hover{color:#000000}
 .sigdraw{display:inline-block;padding:0 6px 0 24px;clip-path:inset(-80px 100% -90px 0);animation:sigw 1.8s cubic-bezier(.55,0,.35,1) 2.1s forwards}@keyframes sigw{to{clip-path:inset(-80px -30px -90px -10px)}}
 .late{animation:rise 1.3s cubic-bezier(.16,1,.3,1) 10.4s both}
 .d0{animation-delay:9.10s}.d1{animation-delay:9.13s}.d2{animation-delay:9.16s}.d3{animation-delay:9.19s}.d4{animation-delay:9.22s}.d5{animation-delay:9.25s}.d6{animation-delay:9.28s}.d7{animation-delay:9.31s}.d8{animation-delay:9.34s}.d9{animation-delay:9.37s}.d10{animation-delay:9.40s}.d11{animation-delay:9.43s}.d12{animation-delay:9.46s}.d13{animation-delay:9.49s}.d14{animation-delay:9.52s}.d15{animation-delay:9.55s}.d16{animation-delay:9.58s}.d17{animation-delay:9.61s}.d18{animation-delay:9.64s}.d19{animation-delay:9.67s}.d20{animation-delay:9.70s}.d21{animation-delay:9.73s}.d22{animation-delay:9.76s}.d23{animation-delay:9.79s}.d24{animation-delay:9.82s}.d25{animation-delay:9.85s}.d26{animation-delay:9.88s}.d27{animation-delay:9.91s}.d28{animation-delay:9.94s}.d29{animation-delay:9.97s}.d30{animation-delay:10.00s}.d31{animation-delay:10.03s}.d32{animation-delay:10.06s}.d33{animation-delay:10.09s}.d34{animation-delay:10.12s}.d35{animation-delay:10.15s}.d36{animation-delay:10.18s}.d37{animation-delay:10.21s}.d38{animation-delay:10.24s}.d39{animation-delay:10.27s}.d40{animation-delay:10.30s}.d41{animation-delay:10.33s}.d42{animation-delay:10.36s}.d43{animation-delay:10.39s}.d44{animation-delay:10.42s}.d45{animation-delay:10.45s}.d46{animation-delay:10.48s}.d47{animation-delay:10.51s}.d48{animation-delay:10.54s}.d49{animation-delay:10.57s}.d50{animation-delay:10.60s}.d51{animation-delay:10.63s}
-@keyframes uline{from{transform:scaleX(0)}to{transform:scaleX(1)}}.uline{height:1px;background:#000000;transform-origin:left;animation:uline 1.6s cubic-bezier(.16,1,.3,1) .9s both}
+@keyframes uline{from{transform:scaleX(0)}to{transform:scaleX(1)}}.uline{height:1px;background:var(--acc);transform-origin:left;animation:uline 1.6s cubic-bezier(.16,1,.3,1) .9s both}
 .back{display:inline-flex;align-items:center;gap:16px;min-height:48px;padding:0;background:none;border:0;color:#000000;font-family:'La Candelaria',Arial,sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
 .arl{position:relative;display:inline-block;width:30px;height:1px;background:currentColor;transition:transform .6s cubic-bezier(.16,1,.3,1)}
 .arl::before{content:'';position:absolute;left:0;top:-4px;width:8px;height:8px;border-bottom:1px solid currentColor;border-left:1px solid currentColor;transform:rotate(45deg)}
@@ -76,7 +80,7 @@ a{color:#000000}a:hover{color:#000000}
 @media (max-width:1079px){.seam{display:none}.mob{display:block}.introPad{padding-top:0;margin-top:0}.sky{flex-basis:100%!important;min-height:0!important;height:54vh;height:54svh}.deskOnly{display:none!important}.sec{min-height:0!important}.cdBig{font-size:48px!important}.cdTime{font-size:23px!important;margin-bottom:-2px!important}.cdLab{font-size:12px!important;padding-top:0!important}.cdWrap{margin-bottom:max(0px,calc(6.48vh - 39.7px))!important}.stage{padding:36px 0 96px!important}}
 button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid currentColor;outline-offset:6px}
 .tab{position:relative;background:none;border:0;padding:10px 0;color:#000000;font-family:'La Candelaria',Arial,sans-serif;font-weight:300;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
-.tab::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:1px;background:#000000;transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.tab::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:1px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.22,1,.36,1)}
 .tab:hover::after,.tab.on::after{transform:scaleX(1)}
 .por{filter:grayscale(1);transition:filter 1.4s cubic-bezier(.22,1,.36,1)}article:hover .por{filter:grayscale(0)}
 .li{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;color:#000000}
@@ -91,9 +95,9 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 <div id="app"></div>
 <template id="dc-template">
 
-<div style="position: relative; min-height: 100vh; display: flex; flex-wrap: wrap; background: #FFFFFF; color: #000000; font-family: 'La Candelaria', Arial, sans-serif; font-weight: 300">
+<div class="{{rootCls}}" style="position: relative; min-height: 100vh; display: flex; flex-wrap: wrap; background: #FFFFFF; color: #000000; font-family: 'La Candelaria', Arial, sans-serif; font-weight: 300">
 
-<aside class="sky" style="position: relative; flex: 1 1 520px; min-height: 100vh; overflow: hidden; background: #000000; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 2.4vw, 34px) clamp(28px, 4vw, 56px); box-sizing: border-box">
+<aside class="sky" style="position: relative; flex: 1 1 520px; min-height: 100vh; overflow: hidden; background: var(--sky); color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 2.4vw, 34px) clamp(28px, 4vw, 56px); box-sizing: border-box">
 <canvas aria-hidden="true" class="focusIn" ref="{{skyRef}}" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
 <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: clamp(110px, 16vh, 160px)">
 <div aria-hidden="true" style="height: 28px"></div>
@@ -113,7 +117,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 
 <div class="cdWrap" style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 22px; margin-bottom: max(0px, calc(12vh - .41 * clamp(60px, 6.2vw, 98px) - clamp(20px, 2.4vw, 34px)))">
 <div class="focusIn2" role="timer" aria-label="Time remaining until the event" style="display: flex; align-items: stretch; gap: 26px">
-<div class="cdBig" style="font-size: clamp(60px, 6.2vw, 98px); line-height: .82; letter-spacing: -0.02em; -webkit-text-stroke: .0184em #000000">{{cd.days}}</div>
+<div class="cdBig" style="font-size: clamp(60px, 6.2vw, 98px); line-height: .82; letter-spacing: -0.02em; -webkit-text-stroke: .0184em var(--sky)">{{cd.days}}</div>
 <div class="cdSide" style="display: flex; flex-direction: column; justify-content: space-between; padding: 0">
 <span class="cdLab" style="font-size: clamp(11px, 1.126vw, 17.8px); line-height: 1; letter-spacing: .05em; text-transform: uppercase; padding-top: 0; white-space: nowrap">Days until the event</span>
 <span class="cdTime" style="font-size: clamp(21px, 2.15vw, 34px); line-height: 1; margin-bottom: -.09em"><sc-for list="{{cd.h}}" as="g" hint-placeholder-count="2"><span class="dg"><span class="{{g.cls}}">{{g.ch}}</span><sc-if value="{{g.moved}}" hint-placeholder-val="{{ false }}"><span class="{{g.ocls}}" aria-hidden="true">{{g.old}}</span></sc-if></span></sc-for>h<span aria-hidden="true" style="display: inline-block; width: .5em"></span><sc-for list="{{cd.m}}" as="g" hint-placeholder-count="2"><span class="dg"><span class="{{g.cls}}">{{g.ch}}</span><sc-if value="{{g.moved}}" hint-placeholder-val="{{ false }}"><span class="{{g.ocls}}" aria-hidden="true">{{g.old}}</span></sc-if></span></sc-for>m<span aria-hidden="true" style="display: inline-block; width: .5em"></span><sc-for list="{{cd.s}}" as="g" hint-placeholder-count="2"><span class="dg"><span class="{{g.cls}}">{{g.ch}}</span><sc-if value="{{g.moved}}" hint-placeholder-val="{{ false }}"><span class="{{g.ocls}}" aria-hidden="true">{{g.old}}</span></sc-if></span></sc-for>s</span>
@@ -121,6 +125,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 </div>
 
 </div>
+<button type="button" class="skyT" onClick="{{toggleSky}}" aria-label="{{skyLabel}}" title="{{skyLabel}}"><i></i></button>
 </aside>
 
 <section class="sec" style="position: relative; flex: 1 1 520px; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 34px) clamp(28px, 6vw, 96px); box-sizing: border-box">
@@ -355,7 +360,7 @@ window.DCLogic=class extends R.Component{render(){const sc=this.renderVals();ret
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { step: 0, prev: null, dir: 1, v: {}, err: '', tab: 'event', fast: false };
+    this.state = { step: 0, prev: null, dir: 1, v: {}, err: '', tab: 'event', fast: false, blue: /[?&]sky=blue\b/.test(location.search) };
     this.skyRef = (el) => { this.sky = el; };
   }
   componentDidMount() {
@@ -435,7 +440,13 @@ class Component extends DCLogic {
     };
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    { const dt = Math.min(.05, Math.max(0, t - (S.lt ?? t))); S.lt = t; S.bo = (S.bo || 0) + ((this.hot ? 1 : 0) - (S.bo || 0)) * (1 - Math.exp(-dt * (this.hot ? 1.6 : 1.1))); S.oph = (S.oph || 0) + dt * .16 * (1 + 3.2 * S.bo); }
+    if (this.finReq) { this.finReq = false; S.fin = t;
+      if (!S.my) { try { const g = S.gem || []; let x0 = 1e9, x1 = -1e9, y0 = 1e9; g.forEach((q) => { x0 = Math.min(x0, q.tx); x1 = Math.max(x1, q.tx); y0 = Math.min(y0, q.ty); });
+        const cx = (x0 + x1) / 2, sx = cx + S.rnd(-W * .04, W * .2), sy = S.rnd(Math.min(H * .3, y0 - 30), y0 - 16);
+        S.my = { fx: sx / W, fy: sy / H }; S.myBorn = t + 1.5; localStorage.setItem('tol-star', JSON.stringify(S.my)); } catch (e) {} } }
+    if (S.my === undefined) { S.my = null; try { const v = JSON.parse(localStorage.getItem('tol-star') || 'null'); if (v && v.fx > 0 && v.fy > 0) { S.my = v; S.myBorn = -99; } } catch (e) {} }
+    const fe = S.fin != null && !reduce ? t - S.fin : -1, fin = fe < 0 ? 0 : fe < .35 ? fe / .35 : fe < 1.9 ? 1 : Math.max(0, 1 - (fe - 1.9) / 1.3);
+    { const dt = Math.min(.05, Math.max(0, t - (S.lt ?? t))); S.lt = t; const tg = Math.max(this.hot ? 1 : 0, fin); S.bo = (S.bo || 0) + (tg - (S.bo || 0)) * (1 - Math.exp(-dt * (tg > (S.bo || 0) ? 2.2 : 1.1))); S.oph = (S.oph || 0) + dt * .16 * (1 + 3.2 * S.bo); }
     const bo = S.bo || 0;
     if (!S.shine) { const big = S.stars.filter((q) => q.r > .55 && q.y < HOR - 30).sort(() => Math.random() - .5); const pool = big.length >= 7 ? big : S.stars.slice().sort(() => Math.random() - .5); pool.slice(0, 7).forEach((q, i) => { q.sh = 1; q.shp = ((lo, hi) => lo + Math.random() * (hi - lo))(3.2, 5.6); q.sho = i * 1.7; }); S.shine = 1; }
     const lift = cl(t / 2.2), gh = H * .26;
@@ -443,7 +454,7 @@ class Component extends DCLogic {
     gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(.62, 'rgba(255,255,255,' + (.025 * lift).toFixed(3) + ')'); gg.addColorStop(1, 'rgba(255,255,255,' + (.09 * lift).toFixed(3) + ')');
     ctx.fillStyle = gg; ctx.fillRect(0, HOR - gh, W, gh);
     const gw = ctx.createLinearGradient(0, HOR, 0, H);
-    gw.addColorStop(0, 'rgba(34,34,34,' + (.6 * lift).toFixed(3) + ')'); gw.addColorStop(1, 'rgba(0,0,0,0)');
+    gw.addColorStop(0, 'rgba(255,255,255,' + (.08 * lift).toFixed(3) + ')'); gw.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = gw; ctx.fillRect(0, HOR, W, H - HOR);
     ctx.fillStyle = 'rgba(255,255,255,' + (.18 * lift).toFixed(3) + ')'; ctx.fillRect(0, HOR, W, 1);
     for (const s of S.stars) {
@@ -480,16 +491,19 @@ class Component extends DCLogic {
       const al = p.a * (front ? 1 : .5) * (.7 + .3 * Math.sin(t * p.sp + p.ph)) * (.3 + .7 * kk) * (1 + .3 * bo); dot(x, y, p.r * (front ? 1 : .8), al); } };
     if (S.gem) {
       drawRing(false);
+      if (S.gyb !== S.gem) { S.gyb = S.gem; S.gy0 = Math.min(...S.gem.map((q) => q.ty)); S.gy1 = Math.max(...S.gem.map((q) => q.ty)); }
+      const wf = fe >= 0 && fe < 2.4 ? (fe - .1) / 1.45 : -9;
       for (const p of S.gem) {
         const u = reduce ? 1 : cl((t - .4 - p.j) / 1.9); if (u <= 0) continue;
+        const wq = (p.ty - S.gy0) / Math.max(1, S.gy1 - S.gy0), wb = wf > -9 ? Math.exp(-Math.pow((wq - wf) / .085, 2)) : 0;
         const kk = ease(u), m = 1 - kk;
         const x = m * m * p.sx + 2 * m * kk * p.cxp + kk * kk * p.tx, y = m * m * p.sy + 2 * m * kk * p.cyp + kk * kk * p.ty;
         if (kk < .985) { ctx.fillStyle = 'rgba(255,255,255,' + (.16 + .5 * kk).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, p.r + p.b * m, 0, 6.3); ctx.fill(); }
-        else if (!p.g) dot(x, y, p.r, p.a * (.7 + .3 * Math.sin(t * p.sp + p.ph)));
+        else if (!p.g) dot(x, y, p.r * (1 + .55 * wb), Math.min(1, p.a * (.7 + .3 * Math.sin(t * p.sp + p.ph)) * (1 + 1.7 * wb)));
         else { const pu = .5 + .5 * Math.sin(t * p.sp + p.ph), gb = bo * (.6 + .4 * pu);
           if (gb > .01 && p.ph < 2.6) { const mq = mag(x, y), R = p.r * (2.4 + 2.6 * gb) + 1.5, hg = ctx.createRadialGradient(mq[0], mq[1], 0, mq[0], mq[1], R);
             hg.addColorStop(0, 'rgba(255,255,255,' + (.2 * gb).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(mq[0], mq[1], R, 0, 6.3); ctx.fill(); }
-          dot(x, y, p.r * (1 + .25 * gb), Math.min(1, p.a * (.8 + .2 * pu) * (1 + .35 * bo))); }
+          dot(x, y, p.r * (1 + .25 * gb + .5 * wb), Math.min(1, p.a * (.8 + .2 * pu) * (1 + .35 * bo + 1.2 * wb))); }
       }
       drawRing(true);
     }
@@ -513,6 +527,17 @@ class Component extends DCLogic {
           ctx.strokeStyle = 'rgba(255,255,255,' + (a * .55).toFixed(3) + ')'; ctx.lineWidth = .6;
           ctx.beginPath(); ctx.moveTo(p.x - L, p.y); ctx.lineTo(p.x + L, p.y); ctx.moveTo(p.x, p.y - L); ctx.lineTo(p.x, p.y + L); ctx.stroke();
         }
+      }
+    }
+    if (S.my) {
+      const mx = S.my.fx * W, my = S.my.fy * H, age = t - S.myBorn, a0 = reduce ? cl(age / 1.2) : sm(cl(age / 1.4));
+      if (a0 > 0) {
+        const bloom = reduce ? 0 : Math.max(0, 1 - age / 2.2), pu = .88 + .12 * Math.sin(t * 1.3), R = 9 + 22 * bloom;
+        const hg = ctx.createRadialGradient(mx, my, 0, mx, my, R); hg.addColorStop(0, 'rgba(255,255,255,' + (a0 * (.22 + .35 * bloom)).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(mx, my, R, 0, 6.3); ctx.fill();
+        const L = (7 + 6 * bloom) * pu; ctx.strokeStyle = 'rgba(255,255,255,' + (a0 * .42 * pu).toFixed(3) + ')'; ctx.lineWidth = .6;
+        ctx.beginPath(); ctx.moveTo(mx - L, my); ctx.lineTo(mx + L, my); ctx.moveTo(mx, my - L); ctx.lineTo(mx, my + L); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, a0 * pu).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(mx, my, 1.45, 0, 6.3); ctx.fill();
       }
     }
     if (reduce) return;
@@ -594,6 +619,7 @@ class Component extends DCLogic {
   go(n) {
     const s = this.state.step; if (n === s) return;
     clearTimeout(this.timer);
+    if (n > s && this.cfg()[n] && this.cfg()[n].kind === 'done') this.finReq = true;
     if (n > s && !(this.mqAt && performance.now() - this.mqAt < 1200)) this.mq = { big: this.cfg()[n] && this.cfg()[n].kind === 'done' };
     this.setState({ prev: s, step: n, dir: n > s ? 1 : -1, err: '' });
     this.timer = setTimeout(() => this.setState({ prev: null }), 1250);
@@ -643,6 +669,7 @@ class Component extends DCLogic {
       toEvent: () => this.setTab('event'), toPanel: () => this.setTab('panel'), toComm: () => this.setTab('comm'),
       fullName: full, ticket: String(1000 + ((full.length * 37 + (v.email || '').length * 11) % 9000)),
       doneText: 'Your Zoom link and calendar invitation are on their way to ' + email + '. We look forward to seeing you on April 15.',
+      rootCls: 'pg' + (this.state.blue ? ' blue' : ''), toggleSky: () => this.setState({ blue: !this.state.blue }), skyLabel: this.state.blue ? 'Show the black sky' : 'Show the Saint Mary\'s blue sky',
       invite: () => this.invite(), invCls: 'cta ctaq' + (this.state.copied ? ' cp' : ''), invA: this.state.copied ? 'off' : '', invB: this.state.copied ? '' : 'off', inviteSaid: this.state.copied ? 'Link copied' : '',
       start: () => this.go(1), back: () => this.go(Math.max(0, s - 1)),
       tba: ['Beauty', 'Fashion', 'Fragrance', 'Jewelry', 'Luxury'].map((f, k) => ({ num: RN[k], field: f, cls: 'p' + (k + 3) })),
