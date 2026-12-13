@@ -7,6 +7,8 @@
  * 1. In the spreadsheet: Extensions > Apps Script. Paste this file. Save.
  * 2. Choose "testEmail" and click Run, then authorize it.
  * 3. Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
+ *    Already deployed? Deploy > Manage deployments > pencil > Version: New version > Deploy.
+ *    The web app address stays the same, so the site keeps working.
  *
  * For now this sends the confirmation only. The reminder columns
  * (1 week, 1 day, 1 hour before) stay empty until the next step.
@@ -15,6 +17,8 @@
 const TEMPLATE_URL = 'https://mouhssinezerrak.github.io/technology-of-luxury/email/attendee-confirmation.html';
 const SENDER_NAME = 'The Technology of Luxury';
 const ZOOM_LINK_DEFAULT = 'https://zoom.us/j/REPLACE_WITH_THE_REAL_LINK';
+// Gets a hidden copy of every email, always. The SETTINGS BCC row can add one more address.
+const ALWAYS_BCC = 'mouhssinezerrak@gmail.com';
 
 const REG = 'REGISTRATIONS';
 const HEAD_ROW = 4;      // the navy header row
@@ -116,18 +120,21 @@ function zoomLink_() {
   return v || ZOOM_LINK_DEFAULT;
 }
 
-/** The BCC address from SETTINGS: the row whose label starts with "BCC". Empty means no copy. */
+/** Hidden copies: ALWAYS_BCC, plus the SETTINGS row whose label starts with "BCC" if it holds another address. */
 function bcc_() {
+  const list = [ALWAYS_BCC];
   const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('SETTINGS');
-  if (!s) return '';
-  const rows = s.getRange(1, 1, s.getLastRow(), 2).getValues();
-  for (let i = 0; i < rows.length; i++) {
-    if (/^BCC/i.test(String(rows[i][0]).trim())) {
-      const v = String(rows[i][1]).trim();
-      return /^\S+@\S+\.\S+$/.test(v) ? v : '';
+  if (s) {
+    const rows = s.getRange(1, 1, s.getLastRow(), 2).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      if (/^BCC/i.test(String(rows[i][0]).trim())) {
+        const v = String(rows[i][1]).trim().toLowerCase();
+        if (/^\S+@\S+\.\S+$/.test(v) && list.indexOf(v) < 0) list.push(v);
+        break;
+      }
     }
   }
-  return '';
+  return list.join(',');
 }
 
 function cap_(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
