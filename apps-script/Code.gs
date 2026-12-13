@@ -41,6 +41,12 @@ const SEQUENCE = [
 // Anyone without an image gets the regular blue header.
 const STARS_FOLDER = 'Technology of Luxury stars';
 
+// Test sign-ups: any address that starts with "mouhssinezerrak" (mouhssinezerrak@gmail.com,
+// mouhssinezerrak+test1@protonmail.com, and so on) receives all five emails at once, even if it signed up before.
+// Set to false before the link goes out, or keep it: it only ever affects your own addresses.
+const TEST_SIGNUPS = true;
+function isTest_(email) { return TEST_SIGNUPS && /^mouhssinezerrak[+@]/i.test(email); }
+
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Technology of Luxury')
     .addItem('Send me a test email', 'testEmail')
@@ -76,7 +82,11 @@ function doPost(e) {
     sh.getRange(row, 1, 1, 7).setValues([[id, name, first, email, role, org, new Date()]]);
     sh.getRange(row, COL.status).setValue('REGISTERED');
 
-    if (!already) {
+    if (isTest_(email)) {
+      sendAll_(email, first);
+      sh.getRange(row, COL.confirmation).setValue(new Date());
+      sh.getRange(row, COL.notes).setValue('Test: all 5 emails sent');
+    } else if (!already) {
       sendConfirmation_(email, first);
       sh.getRange(row, COL.confirmation).setValue(new Date());
     } else {
@@ -155,6 +165,7 @@ function checkReminders() {
       rows.forEach(function (r, i) {
         const email = String(r[COL.email - 1]).trim(), conf = r[COL.confirmation - 1], done = r[step.col - 1], reg = r[6];
         if (!email || conf === 'DUPLICATE' || !(conf instanceof Date) || done) return;   // no email, duplicate, never confirmed, or already sent
+        if (/^Test/.test(String(r[COL.notes - 1]))) return;                              // test sign-ups already got everything
         if (reg instanceof Date && reg > at) return;                                     // signed up after this email's time
         if (MailApp.getRemainingDailyQuota() < 2) { left++; return; }                    // daily limit reached; the next run continues
         const first = String(r[2]).trim() || 'there';
@@ -180,15 +191,19 @@ function turnOffReminders(quiet) {
   if (quiet !== true) { try { SpreadsheetApp.getUi().alert('Reminders are off.'); } catch (e) {} }
 }
 
+/** The confirmation, then the three reminders and the thank-you, all at once. Only for tests. */
+function sendAll_(email, first) {
+  sendConfirmation_(email, first);
+  SEQUENCE.forEach(function (step) {
+    const stars = step.key === 'thanks' ? UrlFetchApp.fetch(BASE + 'stars-sample.png').getBlob() : null;
+    sendTemplate_(email, first, step.file, 'TEST · ' + step.subject, plain_(step.key, first), { noBcc: true, stars: stars });
+  });
+}
+
 /** Sends you all five emails now, with your name, so you can see each one. Nothing is written to the sheet. */
 function testAllEmails() {
   const me = Session.getActiveUser().getEmail();
-  const first = 'Mouhssine';
-  sendConfirmation_(me, first);
-  SEQUENCE.forEach(function (step) {
-    const stars = step.key === 'thanks' ? UrlFetchApp.fetch(BASE + 'stars-sample.png').getBlob() : null;
-    sendTemplate_(me, first, step.file, 'TEST · ' + step.subject, plain_(step.key, first), { noBcc: true, stars: stars });
-  });
+  sendAll_(me, 'Mouhssine');
   try { SpreadsheetApp.getUi().alert('Five test emails sent to ' + me + '.'); } catch (e) {}
 }
 
