@@ -5,11 +5,18 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:technology-of-luxury-2027-04-15@saintmarys
-DTSTAMP:20261212T000000Z
+DTSTAMP:20261213T000000Z
 DTSTART:20270415T180000Z
 DTEND:20270415T185000Z
 SUMMARY:The Technology of Luxury
-DESCRIPTION:Innovation and the Future of Beauty\, Fashion\, Fragrance\, and Jewelry. A live panel hosted by Dr. James Gillespie\, Saint Mary's College. Join on Zoom: the link is in your confirmation email.
+DESCRIPTION:The Technology of Luxury: Innovation and the Future of Beauty\,
+  Fashion\, Fragrance\, and Jewelry\n\nA live panel hosted by Dr. James Gil
+ lespie\, Saint Mary's College\, Notre Dame\, Indiana. Leaders from beauty\
+ , fashion\, fragrance and jewelry discuss how artificial intelligence\, an
+ alytics and data are reshaping the luxury industry.\n\nJoin on Zoom: the l
+ ink is in your confirmation email. Please join a few minutes early.\n\nEve
+ nt page: https://mouhssinezerrak.github.io/technology-of-luxury/
+URL:https://mouhssinezerrak.github.io/technology-of-luxury/
 LOCATION:Zoom
 BEGIN:VALARM
 TRIGGER:-PT1H
