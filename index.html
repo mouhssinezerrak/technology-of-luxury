@@ -443,12 +443,24 @@ class Component extends DCLogic {
     };
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    if (this.finReq) { this.finReq = false; S.fin = t;
+    if (this.finReq) { this.finReq = false; S.fin = t; S.nm = null;
+      const nm = (this.finName || '').toUpperCase();
+      if (nm && !reduce && S.gem && S.gem.length) { try {
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; S.gem.forEach((q) => { x0 = Math.min(x0, q.tx); x1 = Math.max(x1, q.tx); y0 = Math.min(y0, q.ty); y1 = Math.max(y1, q.ty); });
+        const oc = document.createElement('canvas'); oc.width = Math.ceil(W); oc.height = Math.ceil(H); const ox = oc.getContext('2d');
+        let fs = 150; ox.font = '300 ' + fs + "px 'La Candelaria', Arial, sans-serif"; if ('letterSpacing' in ox) ox.letterSpacing = '.06em';
+        const maxW = Math.min(W * .84, (x1 - x0) * 1.25); const tw = ox.measureText(nm).width; fs = Math.max(34, Math.min(fs, fs * maxW / tw, (y1 - y0) * .55));
+        ox.font = '300 ' + fs + "px 'La Candelaria', Arial, sans-serif"; ox.fillStyle = '#FFFFFF'; ox.textAlign = 'center'; ox.textBaseline = 'middle';
+        ox.fillText(nm, (x0 + x1) / 2, (y0 + y1) / 2 - (y1 - y0) * .06);
+        const d = ox.getImageData(0, 0, oc.width, oc.height).data, pts = [];
+        for (let yy = 0; yy < oc.height; yy += 2) for (let xx = 0; xx < oc.width; xx += 2) if (d[(yy * oc.width + xx) * 4 + 3] > 140) pts.push([xx, yy]);
+        if (pts.length > 20) { S.gem.forEach((q) => { const pp = pts[Math.floor(Math.random() * pts.length)]; q.nx = pp[0] + S.rnd(-.8, .8); q.ny = pp[1] + S.rnd(-.8, .8); }); S.nm = 1; }
+      } catch (e) { S.nm = null; } }
       if (!S.my) { try { const g = S.gem || []; let x0 = 1e9, x1 = -1e9, y0 = 1e9; g.forEach((q) => { x0 = Math.min(x0, q.tx); x1 = Math.max(x1, q.tx); y0 = Math.min(y0, q.ty); });
         const cx = (x0 + x1) / 2, sx = cx + S.rnd(-W * .04, W * .2), sy = S.rnd(Math.min(H * .3, y0 - 30), y0 - 16);
-        S.my = { fx: sx / W, fy: sy / H }; S.myBorn = t + 1.5; localStorage.setItem('tol-star', JSON.stringify(S.my)); } catch (e) {} } }
+        S.my = { fx: sx / W, fy: sy / H }; S.myBorn = t + (S.nm ? 4.9 : 1.5); localStorage.setItem('tol-star', JSON.stringify(S.my)); } catch (e) {} } }
     if (S.my === undefined) { S.my = null; try { const v = JSON.parse(localStorage.getItem('tol-star') || 'null'); if (v && v.fx > 0 && v.fy > 0) { S.my = v; S.myBorn = -99; } } catch (e) {} }
-    const fe = S.fin != null && !reduce ? t - S.fin : -1, fin = fe < 0 ? 0 : fe < .35 ? fe / .35 : fe < 1.9 ? 1 : Math.max(0, 1 - (fe - 1.9) / 1.3);
+    const fe = S.fin != null && !reduce ? t - S.fin : -1, fhold = S.nm ? 4.5 : 1.9, fin = fe < 0 ? 0 : fe < .35 ? fe / .35 : fe < fhold ? 1 : Math.max(0, 1 - (fe - fhold) / 1.3);
     { const dt = Math.min(.05, Math.max(0, t - (S.lt ?? t))); S.lt = t; const tg = Math.max(this.hot ? 1 : 0, fin); S.bo = (S.bo || 0) + (tg - (S.bo || 0)) * (1 - Math.exp(-dt * (tg > (S.bo || 0) ? 2.2 : 1.1))); S.oph = (S.oph || 0) + dt * .16 * (1 + 3.2 * S.bo); }
     const bo = S.bo || 0;
     if (!S.shine) { const big = S.stars.filter((q) => q.r > .55 && q.y < HOR - 30).sort(() => Math.random() - .5); const pool = big.length >= 7 ? big : S.stars.slice().sort(() => Math.random() - .5); pool.slice(0, 7).forEach((q, i) => { q.sh = 1; q.shp = ((lo, hi) => lo + Math.random() * (hi - lo))(3.2, 5.6); q.sho = i * 1.7; }); S.shine = 1; }
@@ -495,12 +507,14 @@ class Component extends DCLogic {
     if (S.gem) {
       drawRing(false);
       if (S.gyb !== S.gem) { S.gyb = S.gem; S.gy0 = Math.min(...S.gem.map((q) => q.ty)); S.gy1 = Math.max(...S.gem.map((q) => q.ty)); }
-      const wf = fe >= 0 && fe < 2.4 ? (fe - .1) / 1.45 : -9;
+      const wf = !S.nm && fe >= 0 && fe < 2.4 ? (fe - .1) / 1.45 : -9;
       for (const p of S.gem) {
         const u = reduce ? 1 : cl((t - .4 - p.j) / 1.9); if (u <= 0) continue;
         const wq = (p.ty - S.gy0) / Math.max(1, S.gy1 - S.gy0), wb = wf > -9 ? Math.exp(-Math.pow((wq - wf) / .085, 2)) : 0;
         const kk = ease(u), m = 1 - kk;
-        const x = m * m * p.sx + 2 * m * kk * p.cxp + kk * kk * p.tx, y = m * m * p.sy + 2 * m * kk * p.cyp + kk * kk * p.ty;
+        let x = m * m * p.sx + 2 * m * kk * p.cxp + kk * kk * p.tx, y = m * m * p.sy + 2 * m * kk * p.cyp + kk * kk * p.ty;
+        if (S.nm && fe >= 0 && p.nx != null) { const dl = p.j * .22, mv = sm(cl((fe - .15 - dl) / 1.15)) * (1 - sm(cl((fe - 3.55 - dl) / 1.25)));
+          if (mv > 0) { const bend = Math.sin(mv * Math.PI) * 18 * (p.ph / 6.3 - .5); x = x + (p.nx - x) * mv + bend; y = y + (p.ny - y) * mv - Math.abs(bend) * .4; } }
         if (kk < .985) { ctx.fillStyle = 'rgba(255,255,255,' + (.16 + .5 * kk).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, p.r + p.b * m, 0, 6.3); ctx.fill(); }
         else if (!p.g) dot(x, y, p.r * (1 + .55 * wb), Math.min(1, p.a * (.7 + .3 * Math.sin(t * p.sp + p.ph)) * (1 + 1.7 * wb)));
         else { const pu = .5 + .5 * Math.sin(t * p.sp + p.ph), gb = bo * (.6 + .4 * pu);
@@ -622,7 +636,7 @@ class Component extends DCLogic {
   go(n) {
     const s = this.state.step; if (n === s) return;
     clearTimeout(this.timer);
-    if (n > s && this.cfg()[n] && this.cfg()[n].kind === 'done') this.finReq = true;
+    if (n > s && this.cfg()[n] && this.cfg()[n].kind === 'done') { this.finReq = true; const f = ((this.state.v.name || '').trim().split(/\s+/)[0] || ''); this.finName = f.length > 1 && f.length <= 14 ? f : ''; }
     if (n > s && !(this.mqAt && performance.now() - this.mqAt < 1200)) this.mq = { big: this.cfg()[n] && this.cfg()[n].kind === 'done' };
     this.setState({ prev: s, step: n, dir: n > s ? 1 : -1, err: '' });
     this.timer = setTimeout(() => this.setState({ prev: null }), 1250);
