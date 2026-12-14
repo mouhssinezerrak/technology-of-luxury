@@ -237,7 +237,7 @@ function sendAll_(email, first, stars) {
   const pic = stars || UrlFetchApp.fetch(BASE + 'stars-sample.png').getBlob();
   sendConfirmation_(email, first, pic);
   SEQUENCE.forEach(function (step) {
-    sendTemplate_(email, first, step.file, step.subject, plain_(step.key, first), { noBcc: true, stars: step.key === 'thanks' ? pic : null });
+    sendTemplate_(email, first, step.file, step.subject, plain_(step.key, first), { stars: step.key === 'thanks' ? pic : null }); // tests copy you on all five
   });
 }
 
