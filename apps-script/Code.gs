@@ -92,7 +92,12 @@ function doPost(e) {
     const already = emails.indexOf(email) !== -1;
 
     const first = cap_(name.split(/\s+/)[0]);
-    const id = 'REG-2027-' + ('00' + (used + 1)).slice(-3);
+    // Next number after the highest ID in the sheet, so deleting rows never causes a repeat.
+    let top = 0;
+    if (used > 0) sh.getRange(FIRST_ROW, 1, used, 1).getValues().forEach(function (r) {
+      const m = /REG-2027-(\d+)/.exec(String(r[0])); if (m) top = Math.max(top, parseInt(m[1], 10));
+    });
+    const id = 'REG-2027-' + ('00' + (top + 1)).slice(-3);
     const stars = starsFromSite_(p.stars, id);
     sh.getRange(row, 1, 1, 7).setValues([[id, name, first, email, role, org, new Date()]]);
     sh.getRange(row, COL.status).setValue('REGISTERED');
