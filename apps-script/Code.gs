@@ -241,6 +241,12 @@ function sendAll_(email, first, stars) {
   });
 }
 
+/** Demo for James: all five emails to him now, with JAMES in the stars. Run it from the editor (no deploy needed). */
+function sendDemoToJames() {
+  const pic = UrlFetchApp.fetch(BASE + 'stars-james.jpg').getBlob();
+  sendAll_('jjgillesp@gmail.com', 'James', pic);
+}
+
 /** Sends you all five emails now, with your name, so you can see each one. Nothing is written to the sheet. */
 function testAllEmails() {
   const me = Session.getActiveUser().getEmail();
