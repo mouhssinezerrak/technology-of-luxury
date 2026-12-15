@@ -413,9 +413,9 @@ class Component extends DCLogic {
     for (let y = .5; y < S; y += .8) for (let x = .5; x < S; x += .8) { const iy = Math.min(SW - 1, Math.round(y * dpr)), ix = Math.min(SW - 1, Math.round(x * dpr)); if (d[(iy * SW + ix) * 4 + 3] >= 120) ink.push([x, y]); }
     for (let i = ink.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = ink[i]; ink[i] = ink[j]; ink[j] = tmp; }
     for (const c of ink) {
-      const gap = R(2.2, 3.4); if (pts.some((p) => Math.hypot(p.x + S / 2 - c[0], p.y + S / 2 - c[1]) < gap)) continue;
+      const gap = R(1.3, 2.2); if (pts.some((p) => Math.hypot(p.x + S / 2 - c[0], p.y + S / 2 - c[1]) < gap)) continue;
       const big = Math.random() < .045;
-      pts.push({ x: c[0] - S / 2 + R(-.5, .5), y: c[1] - S / 2 + R(-.5, .5), r: big ? R(1.05, 1.45) : R(.45, 1.1), a: big ? R(.75, 1) : R(.35, .9), ph: R(0, 6.3), sp: R(.6, 2), g: big });
+      pts.push({ x: c[0] - S / 2 + R(-.5, .5), y: c[1] - S / 2 + R(-.5, .5), r: big ? R(1, 1.35) : R(.4, 1), a: big ? R(.75, 1) : R(.4, .92), ph: R(0, 6.3), sp: R(.6, 2), g: big });
     }
     return (this.gc[key] = { cv: cv, S: S, adv: adv, pts: pts });
   }
@@ -446,8 +446,8 @@ class Component extends DCLogic {
       // The diamond's wake decides which letters break: any letter whose body it actually pushes.
       if (L.seen && this.mag) {
         const x0 = L.cx - cr.left, y0 = L.cy - cr.top; let hit = 0;
-        for (const dy of [-L.px * .2, 0, L.px * .2]) { const m0 = this.mag(x0, y0 + dy); hit = Math.max(hit, Math.hypot(m0[0] - x0, m0[1] - y0 - dy)); }
-        if (hit > 2.5) {
+        for (const dy of [-L.px * .3, -L.px * .15, 0, L.px * .15, L.px * .3]) for (const dx of [-L.w * .3, 0, L.w * .3]) { const m0 = this.mag(x0 + dx, y0 + dy); hit = Math.max(hit, Math.hypot(m0[0] - x0 - dx, m0[1] - y0 - dy)); }
+        if (hit > 3) {
           if (!o.on) { const G = this.glyph(L.ch, L.px, L.fam, dpr); o.on = true; o.G = G; o.offX = (G.adv - L.w) / 2; o.t0 = t;
             // A touch of randomness on the way back: each letter re-forms at its own moment and pace, each star at its own instant.
             o.wait = R(.05, .4); o.dur = R(.25, .5); o.rev = G.pts.map(() => Math.random()); }
@@ -554,11 +554,11 @@ class Component extends DCLogic {
         const a = pts[k - 1], vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy; if (L2 < 1) continue;
         const u = ((x - a.x) * vx + (y - a.y) * vy) / L2; if (u < 0 || u > 1) continue;
         const L = Math.sqrt(L2), nx = -vy / L, ny = vx / L, side = (x - a.x) * nx + (y - a.y) * ny, d = Math.abs(side);
-        const age = (t - b.t) / .85, w = 9 + age * 14; if (d > w) continue;
-        const life = 1 - age, f = Math.pow(1 - d / w, 1.4) * life * life * Math.min(1, L / 14), sg = side >= 0 ? 1 : -1;
-        ox += nx * sg * f * 24; oy += ny * sg * f * 24;
+        const age = (t - b.t) / .85, w = 3 + age * 3.5; if (d > w) continue;
+        const life = 1 - age, f = Math.pow(1 - d / w, 1.2) * life * life * Math.min(1, L / 14), sg = side >= 0 ? 1 : -1;
+        ox += nx * sg * f * 44; oy += ny * sg * f * 44;
       }
-      const m = Math.hypot(ox, oy); if (m > 26) { ox *= 26 / m; oy *= 26 / m; }
+      const m = Math.hypot(ox, oy); if (m > 48) { ox *= 48 / m; oy *= 48 / m; }
       return [x + ox, y + oy];
     };
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v);
