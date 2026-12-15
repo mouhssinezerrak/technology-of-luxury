@@ -214,14 +214,17 @@ function checkReminders(e) {
         if (reg instanceof Date && reg > at) return;                                     // signed up after this email's time
         if (MailApp.getRemainingDailyQuota() < 2 || Date.now() - t0 > 270000) { left++; return; } // daily or run-time limit; the retry continues
         const first = String(r[2]).trim() || 'there';
+        // You get a hidden copy of the first email of each batch only, so 50 attendees cost 51 sends, not 100.
+        const props = PropertiesService.getScriptProperties(), copied = props.getProperty('copied_' + step.key) === '1';
         sendTemplate_(email, first, step.file, step.subject, plain_(step.key, first),
-          { stars: step.key === 'thanks' ? starsFor_(String(r[0])) : null }); // you get a hidden copy of every one
+          { noBcc: copied, stars: step.key === 'thanks' ? starsFor_(String(r[0])) : null });
+        if (!copied) props.setProperty('copied_' + step.key, '1');
         sh.getRange(FIRST_ROW + i, step.col).setValue(new Date());
         rows[i][step.col - 1] = new Date(); sent++;
       });
       if (sent || left) report.push(step.subject + ': ' + sent + ' sent' + (left ? ', ' + left + ' waiting (daily email limit)' : ''));
     });
-    if (report.length) MailApp.sendEmail(ALWAYS_BCC, 'Technology of Luxury: emails sent', report.join('\n') + '\n\nDetails are in the REGISTRATIONS sheet.');
+    if (report.length) MailApp.sendEmail(ALWAYS_BCC, 'Technology of Luxury: emails sent', report.join('\n') + '\n\nYou received a copy of the first one. Each person\'s send time is in the REGISTRATIONS sheet.');
     finished = !report.some(function (r) { return / waiting /.test(r); });
   } finally {
     lock.releaseLock();
