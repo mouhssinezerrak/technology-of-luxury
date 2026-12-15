@@ -426,9 +426,10 @@ class Component extends DCLogic {
     let drew = false;
     for (const L of this.lts || []) {
       if (!L.vis || !L.ch.trim()) continue;
-      const x = L.cx - cr.left, y = L.cy - cr.top, o = L.o, m0 = mag(x, y), hit = Math.hypot(m0[0] - x, m0[1] - y);
+      const x = L.cx - cr.left, y = L.cy - cr.top, o = L.o; let hit = 0;
+      for (const dy of [-L.px * .22, 0, L.px * .22]) { const m0 = mag(x, y + dy); hit = Math.max(hit, Math.hypot(m0[0] - x, m0[1] - y - dy)); }
       // Only letters the blade really crosses (the push is strong only within a few pixels of the line).
-      const ts = hit > 7 ? 1 : 0;
+      const ts = hit > 4.5 ? 1 : 0;
       if (!ts && o.s < .01) { if (o.set) { L.el.style.opacity = ''; o.set = false; o.s = 0; } continue; }
       o.s += (ts - o.s) * (ts > o.s ? .5 : .05);
       L.el.style.opacity = Math.max(0, 1 - o.s * 1.7).toFixed(3); o.set = true;
@@ -512,7 +513,21 @@ class Component extends DCLogic {
       const m = Math.hypot(ox, oy); if (m > 26) { ox *= 26 / m; oy *= 26 / m; }
       return [x + ox, y + oy];
     };
-    this.mag = mag;
+    this.mag = (x, y) => {
+      let ox = 0, oy = 0;
+      const pts = S.trail;
+      for (let k = 1; k < pts.length; k++) {
+        const b = pts[k]; if (!b.cut) continue;
+        const a = pts[k - 1], vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy; if (L2 < 1) continue;
+        const u = ((x - a.x) * vx + (y - a.y) * vy) / L2; if (u < 0 || u > 1) continue;
+        const L = Math.sqrt(L2), nx = -vy / L, ny = vx / L, side = (x - a.x) * nx + (y - a.y) * ny, d = Math.abs(side);
+        const age = (t - b.t) / .85, w = 4.5 + age * 6; if (d > w) continue;
+        const life = 1 - age, f = Math.pow(1 - d / w, 1.4) * life * life * Math.min(1, L / 14), sg = side >= 0 ? 1 : -1;
+        ox += nx * sg * f * 15; oy += ny * sg * f * 15;
+      }
+      const m = Math.hypot(ox, oy); if (m > 16) { ox *= 16 / m; oy *= 16 / m; }
+      return [x + ox, y + oy];
+    };
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     if (this.finReq && S.gemT > t) { S.gemT = t; S.finAt = t + 2.9; }
@@ -555,7 +570,6 @@ class Component extends DCLogic {
       const born = reduce ? 1 : cl((t - s.at) / 1.1); if (born <= 0) continue;
       const tw = s.tw || .1, gl = s.gt ? Math.sin(Math.PI * cl((t - s.gt) / 2.6)) : 0, a = Math.min(1, s.a * sm(born) * (reduce ? 1 : (1 - tw) + tw * Math.sin(t * s.sp + s.ph)) + .45 * gl);
       let x = reduce ? s.x : ((s.x + t * 2.2 * (.4 + s.r)) % (W + 20) + W + 20) % (W + 20) - 10, y = s.y + (reduce ? 0 : Math.sin(t * .05 + s.ph) * 3);
-      { const sq = mag(x, y); x = sq[0]; y = sq[1]; }
       ctx.fillStyle = 'rgba(' + s.c + ',' + a + ')'; ctx.beginPath(); ctx.arc(x, y, s.r * (1 + .5 * gl), 0, 6.3); ctx.fill();
       if (s.sh && !reduce) { const pu = .5 - .5 * Math.cos((t + s.sho) * 6.283 / s.shp), k = sm(born) * (.3 + .7 * pu) * (.55 + .45 * bo), R = s.r * (4 + 3 * bo) + 2.5;
         const hg = ctx.createRadialGradient(x, y, 0, x, y, R); hg.addColorStop(0, 'rgba(255,255,255,' + (.28 * k).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,255,255,0)');
