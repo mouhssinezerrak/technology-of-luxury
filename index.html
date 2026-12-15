@@ -85,7 +85,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 .li{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;color:#000000}
 .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}.ring circle{fill:none;stroke:#000000;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)}.li:hover .ring circle,.li:focus-visible .ring circle{stroke-dashoffset:0}
 .p4{animation:rise 1.5s cubic-bezier(.22,1,.36,1) 1.15s both}.p5{animation:rise 1.5s cubic-bezier(.22,1,.36,1) 1.3s both}.p6{animation:rise 1.5s cubic-bezier(.22,1,.36,1) 1.45s both}.p7{animation:rise 1.5s cubic-bezier(.22,1,.36,1) 1.6s both}
-@media (min-width:1080px){.sky{height:100vh}.sec{height:100vh}.sec{padding-bottom:0!important}.foot{position:absolute;z-index:4;left:clamp(28px,6vw,96px);right:clamp(28px,6vw,96px);bottom:0;padding:10px 0 clamp(12px,1.4vw,20px);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1)}.pane{flex:1;margin-top:clamp(80px,7vw,116px);padding:16px 0 64px!important;gap:32px!important;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 100%)}.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,5.4vh,60px) clamp(40px,4vw,72px)}@media (max-width:700px){.fgrid{grid-template-columns:1fr}}.pane::-webkit-scrollbar{display:none}.paneC{max-width:none!important}.paneC>*:not(:first-child){max-width:680px}}
+@media (min-width:1080px){.sky{height:100vh}.sec{height:100vh}.sec{padding-bottom:0!important}.foot{position:absolute;z-index:4;left:clamp(28px,6vw,96px);right:clamp(28px,6vw,96px);bottom:0;padding:10px 0 clamp(12px,1.4vw,20px);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1)}.pane{flex:1;margin-top:clamp(80px,7vw,116px);padding:16px 0 64px!important;gap:32px!important;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 100%)}.fgrid .field::placeholder{color:#B4B4B4;letter-spacing:.05em;font-size:15px}.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,5.4vh,60px) clamp(40px,4vw,72px)}@media (max-width:700px){.fgrid{grid-template-columns:1fr}}.pane::-webkit-scrollbar{display:none}.paneC{max-width:none!important}.paneC>*:not(:first-child){max-width:680px}}
 @media (max-width:1079px){.phR{text-align:left!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.facet{stroke-dashoffset:0}}
 
@@ -103,7 +103,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: clamp(110px, 16vh, 160px)">
 <div aria-hidden="true" style="height: 28px"></div>
 <sc-if value="{{isIntro}}" hint-placeholder-val="{{ true }}">
-<div class="p3 deskOnly" style="display: flex; gap: 16px 40px; flex-wrap: wrap; font-size: 15px; line-height: 1.6; margin-top: 4px"><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Date</div>Thursday, April 15, 2027</div><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Time</div>2:00–2:50 PM ET, on Zoom</div><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Format</div>Live panel, 50 minutes</div></div>
+<div class="{{infoTopCls}}" style="display: flex; gap: 16px 40px; flex-wrap: wrap; font-size: 15px; line-height: 1.6; margin-top: 4px"><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Date</div>Thursday, April 15, 2027</div><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Time</div>2:00–2:50 PM ET, on Zoom</div><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Format</div>Live panel, 50 minutes</div></div>
 </sc-if>
 <sc-if value="{{showChapters}}" hint-placeholder-val="{{ false }}">
 <nav class="deskOnly" aria-label="Progress" style="display: flex; flex-direction: column; margin-top: -70px">
@@ -119,8 +119,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 <sc-if value="{{leftIntro}}" hint-placeholder-val="{{ true }}">
 <div class="leftIntro">
 <sc-if value="{{slow}}" hint-placeholder-val="{{ true }}"><div class="vanishL" style="grid-area: 1 / 1; display: flex; flex-direction: column; gap: 28px"><p style="margin: 0; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.32"><sc-for list="{{thanks}}" as="w" hint-placeholder-count="12"><span class="{{w.cls}}">{{w.w}}</span> </sc-for></p><div style="align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><div class="ink sig" style="font-size: 17px">— Dr. James Gillespie, Host</div><span class="sigdraw" aria-hidden="true" style="font-family: 'Janelotus', cursive; font-weight: 400; font-size: clamp(54px, 4.6vw, 72px); color: #FFFFFF; margin-top: -26px; margin-right: -6px">James Gillespie</span></div></div></sc-if>
-<div style="grid-area: 1 / 1; display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 22px)">
-<div class="{{infoClsL}}" style="display: flex; gap: 14px 40px; flex-wrap: wrap; font-size: 15px; line-height: 1.6; margin-bottom: clamp(2px, 1.6vh, 26px)"><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Date</div>Thursday, April 15, 2027</div><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Time</div>2:00–2:50 PM ET, on Zoom</div><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Format</div>Live panel, 50 minutes</div></div>
+<div style="grid-area: 1 / 1; position: relative; top: calc(135px - 10vh); display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 22px)">
 <div class="{{discClsL}}" style="font-size: 15px; letter-spacing: .05em; text-transform: uppercase">The discussion</div>
 <p style="margin: 0; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.8"><sc-for list="{{descL}}" as="w" hint-placeholder-count="40"><span class="{{w.cls}}">{{w.w}}</span> </sc-for></p>
 </div>
@@ -182,12 +181,11 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 
 <sc-if value="{{st.isForm}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: clamp(36px, 5vh, 56px); padding-bottom: clamp(8px, 2vh, 24px)">
-<h2 class="p1" style="margin: 0; font-weight: 300; font-size: clamp(24px, 2.3vw, 34px); line-height: 1.25">Reserve your seat</h2>
+<h2 class="p1" style="margin: 0; font-weight: 300; font-size: clamp(24px, 2.3vw, 34px); line-height: 1.25">Reserve Your Seat</h2>
 <div class="fgrid">
 <sc-for list="{{st.fields}}" as="f" hint-placeholder-count="4">
-<label for="{{f.inputId}}" class="{{f.cls}}" style="display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 12px; letter-spacing: .05em; text-transform: uppercase">{{f.label}}</span>
-<div class="fwrap"><input id="{{f.inputId}}" class="field" placeholder="{{f.hint}}" type="{{f.type}}" autoComplete="{{f.ac}}" value="{{f.value}}" onChange="{{f.onInput}}" onKeyDown="{{f.onKey}}" autoFocus="{{f.af}}" style="font-size: 19px; padding: 6px 0 10px"><div class="uline"></div></div>
+<label for="{{f.inputId}}" class="{{f.cls}}" aria-label="{{f.label}}" style="display: flex; flex-direction: column">
+<div class="fwrap"><input id="{{f.inputId}}" class="field" placeholder="{{f.label}}" type="{{f.type}}" autoComplete="{{f.ac}}" value="{{f.value}}" onChange="{{f.onInput}}" onKeyDown="{{f.onKey}}" autoFocus="{{f.af}}" style="font-size: 19px; padding: 6px 0 10px"><div class="uline"></div></div>
 </label>
 </sc-for>
 </div>
@@ -748,7 +746,7 @@ class Component extends DCLogic {
       active: i === s, visible: i === s || i === pv,
       cls: (c.kind === 'intro' ? 'top ' : '') + (i === s ? (pv === null && i === 0 ? '' : (d > 0 ? 'enterF' : 'enterB')) : (d > 0 ? 'exitF' : 'exitB')),
       isIntro: c.kind === 'intro', isQ: isQ(c), isText: c.kind === 'text', isArea: c.kind === 'area',
-      hasBack: c.kind !== 'form', isForm: c.kind === 'form', fields: c.kind === 'form' ? this.fields().map((f, k, all) => ({ inputId: 'p-' + f.id, label: f.short, hint: f.hint, type: f.type, ac: f.ac, value: v[f.id] || '', af: k === 0, cls: 'p' + (k + 2),
+      hasBack: c.kind !== 'form', isForm: c.kind === 'form', fields: c.kind === 'form' ? this.fields().map((f, k, all) => ({ inputId: 'p-' + f.id, label: f.short.toUpperCase(), hint: f.hint, type: f.type, ac: f.ac, value: v[f.id] || '', af: k === 0, cls: 'p' + (k + 2),
         onInput: (e) => this.setState({ v: Object.assign({}, this.state.v, { [f.id]: e.target.value }), err: '' }),
         onKey: (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const nx = all[k + 1] && document.getElementById('p-' + all[k + 1].id); if (nx) nx.focus(); else this.reserve(); } })) : [],
       isConfirm: c.kind === 'confirm', isDone: c.kind === 'done', hasNav: c.kind !== 'intro' && c.kind !== 'done',
@@ -765,7 +763,7 @@ class Component extends DCLogic {
     const tab = this.state.tab;
     const full = (v.name || '').trim().split(/\s+/).map(cap).join(' ') || 'Guest';
     return {
-      skyRef: this.skyRef, cd: this.countdown(), isIntro: (s === 0 && !this.desk) || tab !== 'event', leftIntro: !!this.desk && s !== cfg.length - 1,
+      skyRef: this.skyRef, cd: this.countdown(), isIntro: s === 0 || (this.desk && s === 1) || tab !== 'event', infoTopCls: (this.desk && s === 1 && tab === 'event' && !this.state.fast ? 'lateI' : 'p3') + ' deskOnly', leftIntro: !!this.desk && s !== cfg.length - 1,
       infoClsL: this.state.fast ? 'ink k0' : 'lateI', discClsL: this.state.fast ? 'ink k0' : 'lateL', descL: 'Artificial intelligence, advanced analytics and data are transforming the global luxury industry. In this interactive discussion, leaders from beauty, fashion, fragrance, jewelry and sportswear explore how technology is reshaping customer experience, personalization and competitive advantage, and what comes next for luxury in a digital marketplace.'.split(' ').map((w, k) => ({ w: w, cls: this.state.fast ? 'ink k' + Math.min(k, 13) : 'ink e' + Math.min(k, 51) })), notIntro: s !== 0, showSeam: true, seamCls: '',
       t1: chars('The Technology', 0), t2: chars('of Luxury', 14),
       thanks: 'You are warmly invited to a live conversation on the future of luxury. It takes less than a minute to reserve your seat.'.split(' ').map((w, k) => ({ w: w, cls: 'ink k' + Math.min(k, 13) })),
