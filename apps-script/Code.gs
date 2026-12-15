@@ -206,7 +206,7 @@ function checkReminders() {
       rows.forEach(function (r, i) {
         const email = String(r[COL.email - 1]).trim(), conf = r[COL.confirmation - 1], done = r[step.col - 1], reg = r[6];
         if (!email || conf === 'DUPLICATE' || !(conf instanceof Date) || done) return;   // no email, duplicate, never confirmed, or already sent
-        if (/^Test/.test(String(r[COL.notes - 1]))) return;                              // test sign-ups already got everything
+        if (/^(Test|Sample)/i.test(String(r[COL.notes - 1]))) return;                   // test sign-ups already got everything; sample rows are not real people
         if (reg instanceof Date && reg > at) return;                                     // signed up after this email's time
         if (MailApp.getRemainingDailyQuota() < 2) { left++; return; }                    // daily limit reached; the next run continues
         const first = String(r[2]).trim() || 'there';
@@ -261,12 +261,19 @@ function testEmail() {
   try { SpreadsheetApp.getUi().alert('Test email sent to ' + me); } catch (e) {}
 }
 
-/** First empty row after the header, judged by the EMAIL column. */
+/** The row right after the last row that has anything in it (data, a separator line, anything), so a
+ *  sign-up is never written into a gap or a merged row above. It gets the same look as the first data row. */
 function nextRow_(sh) {
-  const vals = sh.getRange(FIRST_ROW, COL.email, Math.max(sh.getMaxRows() - HEAD_ROW, 1), 1).getValues();
-  for (let i = 0; i < vals.length; i++) if (!String(vals[i][0]).trim()) return FIRST_ROW + i;
-  sh.insertRowAfter(sh.getMaxRows());
-  return sh.getMaxRows();
+  const width = COL.thanks;
+  const vals = sh.getRange(1, 1, sh.getMaxRows(), width).getDisplayValues();
+  let last = HEAD_ROW;
+  for (let i = vals.length - 1; i >= HEAD_ROW; i--) if (vals[i].some(function (v) { return String(v).trim(); })) { last = i + 1; break; }
+  const row = last + 1;
+  if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 1);
+  const target = sh.getRange(row, 1, 1, width);
+  try { target.breakApart(); } catch (e) {}
+  sh.getRange(FIRST_ROW, 1, 1, width).copyTo(target, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  return row;
 }
 
 /** The Zoom link from SETTINGS (cell B5), so it can change without editing code. */
