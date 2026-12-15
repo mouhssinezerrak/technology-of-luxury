@@ -595,6 +595,7 @@ class Component extends DCLogic {
     };
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (this.backReq) { this.backReq = false; if (S.nm && S.back == null) S.back = t; }
     if (this.finReq && S.gemT > t) { S.gemT = t; S.finAt = t + 2.9; }
     if (this.finReq && (S.finAt == null || t >= S.finAt)) { this.finReq = false; S.fin = t; S.nm = null; S.zt = 1;
       if (S.gem && S.gem.length) { let a = 1e9; S.gem.forEach((q) => { a = Math.min(a, q.ty); });
@@ -665,13 +666,14 @@ class Component extends DCLogic {
     if (S.gem) {
       drawRing(false);
       if (S.gyb !== S.gem) { S.gyb = S.gem; S.gy0 = Math.min(...S.gem.map((q) => q.ty)); S.gy1 = Math.max(...S.gem.map((q) => q.ty)); }
-      const wf = !S.nm && fe >= 0 && fe < 2.4 ? (fe - .1) / 1.45 : -9;
+      const be = S.back != null ? t - S.back : -1;
+      const wf = !S.nm && fe >= 0 && fe < 2.4 ? (fe - .1) / 1.45 : be > 1.35 && be < 3.7 ? (be - 1.45) / 1.45 : -9;
       for (const p of S.gem) {
         const u = reduce ? (tg >= 0 ? 1 : 0) : cl((tg - .4 - p.j) / 1.9); if (u <= 0) continue;
         const wq = (p.ty - S.gy0) / Math.max(1, S.gy1 - S.gy0), wb = wf > -9 ? Math.exp(-Math.pow((wq - wf) / .085, 2)) : 0;
         const kk = ease(u), m = 1 - kk;
         let mvv = 0; const zt = zp(p.tx, p.ty); let x = m * m * p.sx + 2 * m * kk * p.cxp + kk * kk * zt[0], y = m * m * p.sy + 2 * m * kk * p.cyp + kk * kk * zt[1];
-        if (S.nm && fe >= 0 && p.nx != null) { const dl = p.j * .22, mv = sm(cl((fe - .15 - dl) / 1.15)); mvv = mv;
+        if (S.nm && fe >= 0 && p.nx != null) { const dl = p.j * .22, mv = sm(cl((fe - .15 - dl) / 1.15)) * (be >= 0 ? 1 - sm(cl((be - (.22 - dl)) / 1.15)) : 1); mvv = mv;
           if (mv > 0) { const bend = Math.sin(mv * Math.PI) * 18 * (p.ph / 6.3 - .5); x = x + (p.nx - x) * mv + bend; y = y + (p.ny - y) * mv - Math.abs(bend) * .4; } }
         if (kk < .985) { ctx.fillStyle = 'rgba(255,255,255,' + (.16 + .5 * kk).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, p.r + p.b * m, 0, 6.3); ctx.fill(); }
         else if (!p.g) dot(x, y, p.r * (1 + .55 * wb + .15 * mvv), Math.min(1, p.a * (.7 + .3 * Math.sin(t * p.sp + p.ph)) * (1 + 1.7 * wb + .55 * mvv)));
@@ -785,6 +787,8 @@ class Component extends DCLogic {
     this.submit(); this.go(this.state.step + 1);
   }
   invite() {
+    // The name in stars gathers back into the diamond once the invitation is shared.
+    this.backReq = true;
     const url = 'https://tinyurl.com/TechLuxury2027';
     const data = { title: 'The Technology of Luxury', text: 'Join me at The Technology of Luxury, a live panel on how technology is reshaping beauty, fashion, fragrance, jewelry and sportswear. Thursday, April 15, 2027, 2:00 PM ET, on Zoom. Free to attend.', url: url };
     const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
