@@ -215,7 +215,7 @@ function checkReminders(e) {
         if (MailApp.getRemainingDailyQuota() < 2 || Date.now() - t0 > 270000) { left++; return; } // daily or run-time limit; the retry continues
         const first = String(r[2]).trim() || 'there';
         sendTemplate_(email, first, step.file, step.subject, plain_(step.key, first),
-          { noBcc: true, stars: step.key === 'thanks' ? starsFor_(String(r[0])) : null });
+          { stars: step.key === 'thanks' ? starsFor_(String(r[0])) : null }); // you get a hidden copy of every one
         sh.getRange(FIRST_ROW + i, step.col).setValue(new Date());
         rows[i][step.col - 1] = new Date(); sent++;
       });
