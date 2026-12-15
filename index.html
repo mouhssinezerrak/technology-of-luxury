@@ -410,33 +410,21 @@ class Component extends DCLogic {
     while (pts.length > 34) pts.splice(Math.floor(Math.random() * pts.length), 1);
     return (this.gc[key] = pts);
   }
-  /** Letters on the sky shatter into small stars near the cursor, then gather back into the letter. */
+  /** Letters on the sky part along the cursor's path, exactly like the diamond's stars, then flow back. */
   fx() {
-    if (!this.desk || this.calm || !this.sky) return;
+    if (!this.desk || this.calm || !this.sky || !this.mag) return;
     const now = performance.now();
     if (!this.ltT || now - this.ltT > 400) {
       this.ltT = now;
-      this.lts = [...document.querySelectorAll('aside.sky .lt')].map((el) => { const o = el._o || (el._o = { s: 0 }); const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-        return { el: el, o: o, cx: r.left + r.width / 2, cy: r.top + r.height / 2, ch: el.textContent, px: Math.round(parseFloat(cs.fontSize)), fam: cs.fontFamily, vis: r.width > 0 }; });
+      this.lts = [...document.querySelectorAll('aside.sky .lt')].map((el) => { const o = el._o || (el._o = { x: 0, y: 0 }); const r = el.getBoundingClientRect(); return { el: el, o: o, cx: r.left + r.width / 2 - o.x, cy: r.top + r.height / 2 - o.y }; });
     }
-    const P = this.cp, on = !!(P && P.in), R = 64, c = this.sky, cr = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), ctx = c.getContext('2d');
-    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cr = this.sky.getBoundingClientRect();
     for (const L of this.lts || []) {
-      if (!L.vis || !L.ch.trim()) continue;
-      let ts = 0, dx = 0, dy = 0, d = 1e9;
-      if (on) { dx = L.cx - P.x; dy = L.cy - P.y; d = Math.hypot(dx, dy); if (d < R) ts = 1; }
-      const o = L.o; if (ts === 0 && o.s < .004) { if (o.set) { L.el.style.opacity = ''; o.set = false; } continue; }
-      o.s += (ts - o.s) * (ts > o.s ? .2 : .045);
-      if (on && d < R * 1.6) { const u = d > .5 ? 1 / d : 0; o.ux = dx * u; o.uy = dy * u; o.pk = Math.max(o.pk || 0, 1 - d / (R * 1.6)); } else o.pk = (o.pk || 0) * .97;
-      L.el.style.opacity = (1 - Math.min(1, o.s * 1.4)).toFixed(3); o.set = true;
-      const pts = this.glyph(L.ch, L.px, L.fam), sp = o.s, push = 22 * (o.pk || 0) * sp, t = now / 1000, ox = L.cx - cr.left, oy = L.cy - cr.top;
-      for (const q of pts) {
-        const sc = sp * (8 + 10 * q[4]), x = ox + q[0] + (o.ux || 0) * push * (.6 + q[4]) + Math.cos(q[2] + t * .6) * sc, y = oy + q[1] + (o.uy || 0) * push * (.6 + q[4]) + Math.sin(q[2] + t * .6) * sc;
-        const al = Math.min(1, sp * 1.3) * (.55 + .45 * Math.sin(t * 3 * q[3] + q[2]));
-        ctx.fillStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, .55 + .5 * q[3], 0, 6.283); ctx.fill();
-      }
+      const x = L.cx - cr.left, y = L.cy - cr.top, q = this.mag(x, y), dx = q[0] - x, dy = q[1] - y, o = L.o;
+      if (Math.abs(dx) < .05 && Math.abs(dy) < .05) { if (o.set) { L.el.style.transform = ''; o.set = false; o.x = o.y = 0; } continue; }
+      o.x = dx; o.y = dy; o.set = true;
+      L.el.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px)';
     }
-    ctx.restore();
   }
   drawSky(now) {
     const c = this.sky; if (!c) return;
@@ -508,6 +496,7 @@ class Component extends DCLogic {
       const m = Math.hypot(ox, oy); if (m > 26) { ox *= 26 / m; oy *= 26 / m; }
       return [x + ox, y + oy];
     };
+    this.mag = mag;
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     if (this.finReq && S.gemT > t) { S.gemT = t; S.finAt = t + 2.9; }
