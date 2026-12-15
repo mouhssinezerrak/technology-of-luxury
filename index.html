@@ -400,45 +400,66 @@ class Component extends DCLogic {
     this.raf = requestAnimationFrame(loop);
   }
   componentWillUnmount() { clearTimeout(this.timer); clearInterval(this.clock); cancelAnimationFrame(this.raf); }
-  /** Stars that make up one character, built like the diamond's: uneven spacing, varied sizes and brightness, a few glints. */
+  /** The dust that makes up one character: uneven spacing, tiny varied points of light (cached per character and size). */
   glyph(ch, px, fam) {
     const key = ch + '|' + px + '|' + fam; this.gc = this.gc || {}; if (this.gc[key]) return this.gc[key];
     const S = Math.ceil(px * 2), c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
     g.font = px + 'px ' + fam; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ch, S / 2, S / 2);
-    const d = g.getImageData(0, 0, S, S).data, st = Math.max(1, px / 11), R = (a, b) => a + Math.random() * (b - a), k = Math.min(1.1, Math.max(.7, px / 18)), pts = [];
+    const d = g.getImageData(0, 0, S, S).data, st = Math.max(1, px / 12), R = (a, b) => a + Math.random() * (b - a), pts = [];
     for (let y = 0; y < S; y += st) for (let x = 0; x < S; x += st) {
-      if (d[(Math.round(y) * S + Math.round(x)) * 4 + 3] < 120 || Math.random() > .62) continue;
-      const big = Math.random() < .045;
-      pts.push({ x: x - S / 2 + R(-.7, .7), y: y - S / 2 + R(-.7, .7), r: (big ? R(1.05, 1.45) : R(.45, 1.1)) * k, a: big ? R(.75, 1) : R(.35, .9), ph: R(0, 6.3), sp: R(.6, 2), g: big });
+      if (d[(Math.round(y) * S + Math.round(x)) * 4 + 3] < 120 || Math.random() > .7) continue;
+      pts.push({ x: x - S / 2 + R(-.5, .5), y: y - S / 2 + R(-.5, .5), r: R(.35, .78), a: R(.45, .95), ph: R(0, 6.3), sp: R(.8, 2.4) });
     }
     return (this.gc[key] = pts);
   }
-  /** A quick cut turns the letters it crosses into stars; the stars part exactly like the diamond's, then become letters again. */
+  /**
+   * A fast stroke that passes over letters turns them into dust. The dust parts from the stroke and trails after it,
+   * then each speck travels back on its own path and the letter re-forms out of it before the solid letter returns.
+   */
   fx() {
-    if (!this.desk || this.calm || !this.sky || !this.mag) return;
-    const now = performance.now();
+    if (!this.desk || this.calm || !this.sky) return;
+    const now = performance.now(), t = now / 1000;
     if (!this.ltT || now - this.ltT > 400) {
       this.ltT = now;
-      this.lts = [...document.querySelectorAll('aside.sky .lt')].map((el) => { const o = el._o || (el._o = { s: 0 }); const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
-        return { el: el, o: o, cx: r.left + r.width / 2, cy: r.top + r.height / 2, ch: el.textContent, px: Math.round(parseFloat(cs.fontSize)), fam: cs.fontFamily, vis: r.width > 0 }; });
+      this.lts = [...document.querySelectorAll('aside.sky .lt')].map((el) => { const o = el._o || (el._o = { on: false }); const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+        return { el: el, o: o, cx: r.left + r.width / 2, cy: r.top + r.height / 2, hw: r.width / 2 + .5, hh: r.height * .32, ch: el.textContent, px: Math.round(parseFloat(cs.fontSize)), fam: cs.fontFamily, vis: r.width > 0 }; });
     }
-    const c = this.sky, cr = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), ctx = c.getContext('2d'), mag = this.mag, t = now / 1000;
+    // The stroke since the last frame, if the cursor is over the sky and moving fast.
+    const P = this.cp, prev = this.pp; this.pp = P && P.in ? { x: P.x, y: P.y, t: now } : null;
+    let seg = null;
+    if (P && P.in && prev && P.x !== undefined) { const vx = P.x - prev.x, vy = P.y - prev.y, len = Math.hypot(vx, vy), dt = Math.max(1, now - prev.t); if (len > 2 && len / dt > .55) seg = { ax: prev.x, ay: prev.y, vx: vx, vy: vy, len: len, ux: vx / len, uy: vy / len }; }
+    const c = this.sky, cr = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), ctx = c.getContext('2d'), R = (a, b) => a + Math.random() * (b - a);
+    const ease = (u) => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, out = (u) => 1 - Math.pow(1 - u, 3);
     let drew = false;
     for (const L of this.lts || []) {
       if (!L.vis || !L.ch.trim()) continue;
-      const x = L.cx - cr.left, y = L.cy - cr.top, o = L.o; let hit = 0;
-      for (const dy of [-L.px * .22, 0, L.px * .22]) { const m0 = mag(x, y + dy); hit = Math.max(hit, Math.hypot(m0[0] - x, m0[1] - y - dy)); }
-      // Only letters the blade really crosses (the push is strong only within a few pixels of the line).
-      const ts = hit > 4.5 ? 1 : 0;
-      if (!ts && o.s < .01) { if (o.set) { L.el.style.opacity = ''; o.set = false; o.s = 0; } continue; }
-      o.s += (ts - o.s) * (ts > o.s ? .5 : .05);
-      L.el.style.opacity = Math.max(0, 1 - o.s * 1.7).toFixed(3); o.set = true;
+      const o = L.o;
+      // Does the stroke pass over this letter?
+      if (seg && (!o.on || t - o.t0 > .35)) {
+        let crossed = false, ax = seg.ax, ay = seg.ay;
+        for (let k = 0, n = Math.ceil(seg.len / 2); k <= n; k++) { const qx = ax + seg.vx * k / n, qy = ay + seg.vy * k / n; if (Math.abs(qx - L.cx) <= L.hw && Math.abs(qy - L.cy) <= L.hh) { crossed = true; break; } }
+        if (crossed) {
+          const nx = -seg.uy, ny = seg.ux, pts = this.glyph(L.ch, L.px, L.fam);
+          o.on = true; o.t0 = t; o.end = 0;
+          o.dust = pts.map((q) => {
+            const side = ((L.cx + q.x - ax) * nx + (L.cy + q.y - ay) * ny) >= 0 ? 1 : -1, push = R(2, 7), follow = R(2, 15), d = R(0, .2), dur = R(.55, .95);
+            const fx = nx * side * push + seg.ux * follow + R(-1.2, 1.2), fy = ny * side * push + seg.uy * follow + R(-1.2, 1.2);
+            o.end = Math.max(o.end, .3 + d + dur);
+            return { q: q, fx: fx, fy: fy, d: d, dur: dur, wx: R(-1, 1), wy: R(-1, 1) };
+          });
+        }
+      }
+      if (!o.on) continue;
+      const u = t - o.t0, x = L.cx - cr.left, y = L.cy - cr.top, settle = Math.min(1, Math.max(0, (u - o.end) / .24));
+      if (settle >= 1) { o.on = false; L.el.style.opacity = ''; continue; }
+      L.el.style.opacity = settle > 0 ? ease(settle).toFixed(3) : '0';
       if (!drew) { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drew = true; }
-      const sv = Math.min(1, o.s * 1.4);
-      for (const q of this.glyph(L.ch, L.px, L.fam)) {
-        const m = mag(x + q.x, y + q.y), al = sv * Math.min(1, q.a * (.7 + .3 * Math.sin(t * q.sp + q.ph)) * 1.15);
-        if (q.g) { const R = q.r * 3.4 + 1.5, hg = ctx.createRadialGradient(m[0], m[1], 0, m[0], m[1], R); hg.addColorStop(0, 'rgba(255,255,255,' + (.22 * sv).toFixed(3) + ')'); hg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(m[0], m[1], R, 0, 6.283); ctx.fill(); }
-        ctx.fillStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(m[0], m[1], q.r, 0, 6.283); ctx.fill();
+      const born = Math.min(1, u / .06);
+      for (const s of o.dust) {
+        const burst = out(Math.min(1, u / .18)), back = ease(Math.min(1, Math.max(0, (u - .3 - s.d) / s.dur))), drift = Math.sin(Math.min(1, u / (.3 + s.d)) * Math.PI) * 1.2;
+        const k = burst * (1 - back), px = x + s.q.x + s.fx * k + s.wx * drift, py = y + s.q.y + s.fy * k + s.wy * drift;
+        const al = born * (1 - ease(settle)) * s.q.a * (.75 + .25 * Math.sin(t * 3 * s.q.sp + s.q.ph));
+        ctx.fillStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(px, py, s.q.r, 0, 6.283); ctx.fill();
       }
     }
     if (drew) ctx.restore();
