@@ -60,7 +60,7 @@ a{color:#000000}a:hover{color:#000000}
 @keyframes vanish{0%{opacity:1;filter:none;transform:none}100%{opacity:0;filter:blur(14px);transform:translateY(-18px);visibility:hidden}}.vanish{animation:vanish 1.3s cubic-bezier(.7,0,.3,1) 8.2s both}
 .sig{animation-delay:1.6s}
 .sigdraw{display:inline-block;padding:0 6px 0 24px;clip-path:inset(-80px 100% -90px 0);animation:sigw 1.8s cubic-bezier(.55,0,.35,1) 2.1s forwards}@keyframes sigw{to{clip-path:inset(-80px -30px -90px -10px)}}
-.late{animation:rise 1.3s cubic-bezier(.16,1,.3,1) 10.4s both}
+.late{animation:rise 1.3s cubic-bezier(.16,1,.3,1) 10.4s both}.vanishL{animation:vanish 1.3s cubic-bezier(.7,0,.3,1) 10.2s both}.lateI{animation:rise 1.3s cubic-bezier(.16,1,.3,1) 10.7s both}.lateL{animation:rise 1.3s cubic-bezier(.16,1,.3,1) 11.1s both}.e0{animation-delay:11.00s}.e1{animation-delay:11.03s}.e2{animation-delay:11.06s}.e3{animation-delay:11.09s}.e4{animation-delay:11.12s}.e5{animation-delay:11.15s}.e6{animation-delay:11.18s}.e7{animation-delay:11.21s}.e8{animation-delay:11.24s}.e9{animation-delay:11.27s}.e10{animation-delay:11.30s}.e11{animation-delay:11.33s}.e12{animation-delay:11.36s}.e13{animation-delay:11.39s}.e14{animation-delay:11.42s}.e15{animation-delay:11.45s}.e16{animation-delay:11.48s}.e17{animation-delay:11.51s}.e18{animation-delay:11.54s}.e19{animation-delay:11.57s}.e20{animation-delay:11.60s}.e21{animation-delay:11.63s}.e22{animation-delay:11.66s}.e23{animation-delay:11.69s}.e24{animation-delay:11.72s}.e25{animation-delay:11.75s}.e26{animation-delay:11.78s}.e27{animation-delay:11.81s}.e28{animation-delay:11.84s}.e29{animation-delay:11.87s}.e30{animation-delay:11.90s}.e31{animation-delay:11.93s}.e32{animation-delay:11.96s}.e33{animation-delay:11.99s}.e34{animation-delay:12.02s}.e35{animation-delay:12.05s}.e36{animation-delay:12.08s}.e37{animation-delay:12.11s}.e38{animation-delay:12.14s}.e39{animation-delay:12.17s}.e40{animation-delay:12.20s}.e41{animation-delay:12.23s}.e42{animation-delay:12.26s}.e43{animation-delay:12.29s}.e44{animation-delay:12.32s}.e45{animation-delay:12.35s}.e46{animation-delay:12.38s}.e47{animation-delay:12.41s}.e48{animation-delay:12.44s}.e49{animation-delay:12.47s}.e50{animation-delay:12.50s}.e51{animation-delay:12.53s}.stage>*{margin-block:auto}@media (min-width:1080px){.stage{padding-top:clamp(104px,9vw,134px)!important}}.leftIntro{position:absolute;z-index:3;top:0;bottom:0;left:clamp(28px,4vw,56px);right:clamp(28px,4vw,56px);display:grid;align-items:center;max-width:600px;pointer-events:none}.leftIntro *{pointer-events:auto}@media (max-width:1079px){.leftIntro{display:none}}
 .d0{animation-delay:9.10s}.d1{animation-delay:9.13s}.d2{animation-delay:9.16s}.d3{animation-delay:9.19s}.d4{animation-delay:9.22s}.d5{animation-delay:9.25s}.d6{animation-delay:9.28s}.d7{animation-delay:9.31s}.d8{animation-delay:9.34s}.d9{animation-delay:9.37s}.d10{animation-delay:9.40s}.d11{animation-delay:9.43s}.d12{animation-delay:9.46s}.d13{animation-delay:9.49s}.d14{animation-delay:9.52s}.d15{animation-delay:9.55s}.d16{animation-delay:9.58s}.d17{animation-delay:9.61s}.d18{animation-delay:9.64s}.d19{animation-delay:9.67s}.d20{animation-delay:9.70s}.d21{animation-delay:9.73s}.d22{animation-delay:9.76s}.d23{animation-delay:9.79s}.d24{animation-delay:9.82s}.d25{animation-delay:9.85s}.d26{animation-delay:9.88s}.d27{animation-delay:9.91s}.d28{animation-delay:9.94s}.d29{animation-delay:9.97s}.d30{animation-delay:10.00s}.d31{animation-delay:10.03s}.d32{animation-delay:10.06s}.d33{animation-delay:10.09s}.d34{animation-delay:10.12s}.d35{animation-delay:10.15s}.d36{animation-delay:10.18s}.d37{animation-delay:10.21s}.d38{animation-delay:10.24s}.d39{animation-delay:10.27s}.d40{animation-delay:10.30s}.d41{animation-delay:10.33s}.d42{animation-delay:10.36s}.d43{animation-delay:10.39s}.d44{animation-delay:10.42s}.d45{animation-delay:10.45s}.d46{animation-delay:10.48s}.d47{animation-delay:10.51s}.d48{animation-delay:10.54s}.d49{animation-delay:10.57s}.d50{animation-delay:10.60s}.d51{animation-delay:10.63s}
 @keyframes uline{from{transform:scaleX(0)}to{transform:scaleX(1)}}.uline{height:1px;background:var(--acc);transform-origin:left;animation:uline 1.6s cubic-bezier(.16,1,.3,1) .9s both}
 .back{display:inline-flex;align-items:center;gap:16px;min-height:48px;padding:0;background:none;border:0;color:#000000;font-family:'La Candelaria',Arial,sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
@@ -99,6 +99,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 
 <aside class="sky" style="position: relative; flex: 1 1 520px; min-height: 100vh; overflow: hidden; background: var(--sky); color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 2.4vw, 34px) clamp(28px, 4vw, 56px); box-sizing: border-box">
 <canvas aria-hidden="true" class="focusIn" ref="{{skyRef}}" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
+
 <div style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: clamp(110px, 16vh, 160px)">
 <div aria-hidden="true" style="height: 28px"></div>
 <sc-if value="{{isIntro}}" hint-placeholder-val="{{ true }}">
@@ -115,6 +116,16 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 
 
 
+<sc-if value="{{leftIntro}}" hint-placeholder-val="{{ true }}">
+<div class="leftIntro">
+<sc-if value="{{slow}}" hint-placeholder-val="{{ true }}"><div class="vanishL" style="grid-area: 1 / 1; display: flex; flex-direction: column; gap: 28px"><p style="margin: 0; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.32"><sc-for list="{{thanks}}" as="w" hint-placeholder-count="12"><span class="{{w.cls}}">{{w.w}}</span> </sc-for></p><div style="align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><div class="ink sig" style="font-size: 17px">— Dr. James Gillespie, Host</div><span class="sigdraw" aria-hidden="true" style="font-family: 'Janelotus', cursive; font-weight: 400; font-size: clamp(54px, 4.6vw, 72px); color: #FFFFFF; margin-top: -26px; margin-right: -6px">James Gillespie</span></div></div></sc-if>
+<div style="grid-area: 1 / 1; display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 22px)">
+<div class="{{infoClsL}}" style="display: flex; gap: 14px 40px; flex-wrap: wrap; font-size: 15px; line-height: 1.6; margin-bottom: clamp(2px, 1.6vh, 26px)"><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Date</div>Thursday, April 15, 2027</div><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Time</div>2:00–2:50 PM ET, on Zoom</div><div><div style="font-size: 11px; letter-spacing: .05em; text-transform: uppercase">Format</div>Live panel, 50 minutes</div></div>
+<div class="{{discClsL}}" style="font-size: 15px; letter-spacing: .05em; text-transform: uppercase">The discussion</div>
+<p style="margin: 0; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.8"><sc-for list="{{descL}}" as="w" hint-placeholder-count="40"><span class="{{w.cls}}">{{w.w}}</span> </sc-for></p>
+</div>
+</div>
+</sc-if>
 <div class="cdWrap" style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: 22px; margin-bottom: max(0px, calc(10vh - .41 * clamp(60px, 6.2vw, 98px) - clamp(20px, 2.4vw, 34px)))">
 <div class="focusIn2" role="timer" aria-label="Time remaining until the event" style="display: flex; align-items: stretch; gap: 26px">
 <div class="cdBig" style="font-size: clamp(60px, 6.2vw, 98px); line-height: .82; letter-spacing: -0.02em; -webkit-text-stroke: .0184em var(--sky)">{{cd.days}}</div>
@@ -133,7 +144,7 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 
 
 <sc-if value="{{isEvent}}" hint-placeholder-val="{{ true }}">
-<main class="stage" style="flex: 1; display: grid; align-items: center; padding: 48px 0">
+<main class="stage" style="flex: 1; display: grid; align-items: start; padding: 48px 0">
 <sc-for list="{{steps}}" as="st" hint-placeholder-count="1">
 <sc-if value="{{st.visible}}" hint-placeholder-val="{{ true }}">
 <div class="{{st.cls}}" style="grid-area: 1 / 1; width: 100%; max-width: 620px; display: flex; flex-direction: column; gap: 48px">
@@ -201,10 +212,10 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 </sc-if>
 
 <sc-if value="{{st.isDone}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: clamp(20px, 3.6vh, 32px)">
 <div class="p1" style="font-size: 13px; letter-spacing: .05em; text-transform: uppercase">Registration confirmed</div>
 <div class="p2" style="border: 1px solid #000000; padding: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; gap: 28px">
-<div style="display: flex; justify-content: space-between; gap: 16px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase"><span>Attendee</span><span>No. {{ticket}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase"><span>Attendee</span></div>
 <div style="font-size: clamp(28px, 2.8vw, 42px); line-height: 1.1">{{fullName}}</div>
 <div style="font-size: 16px; line-height: 1.7">The Technology of Luxury<br>Thursday, April 15, 2027 · 2:00–2:50 PM ET · Zoom</div>
 </div>
@@ -375,7 +386,8 @@ window.DCLogic=class extends R.Component{render(){const sc=this.renderVals();ret
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { step: 0, prev: null, dir: 1, v: {}, err: '', tab: 'event', fast: false };
+    this.desk = !!(window.matchMedia && window.matchMedia('(min-width: 1080px)').matches);
+    this.state = { step: this.desk ? 1 : 0, prev: null, dir: 1, v: {}, err: '', tab: 'event', fast: false };
     this.skyRef = (el) => { this.sky = el; };
   }
   componentDidMount() {
@@ -424,6 +436,8 @@ class Component extends DCLogic {
       this.st.gem = gem; this.st.ring = ring; this.st.pv = [cx, by]; this.st.rg = { cx: rc[0], cy: rc[1], rx: 236 * k, ry: 42 * k, c: Math.cos(fi), s: Math.sin(fi) };
     }
     const S = this.st, HOR = S.HOR, t = (now - this.t0) / 1000;
+    if (S.gemT == null) S.gemT = this.desk ? 1e9 : 0;
+    const tg = t - S.gemT;
     if (!this.pb && c.parentElement) {
       this.pb = 1; this.ptr = { x: 0, y: 0, on: 0 }; const el = c.parentElement;
       el.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); this.ptr.x = e.clientX - r.left; this.ptr.y = e.clientY - r.top; this.ptr.on = 1; });
@@ -457,7 +471,8 @@ class Component extends DCLogic {
     };
     const cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    if (this.finReq) { this.finReq = false; S.fin = t; S.nm = null; S.zt = 1;
+    if (this.finReq && S.gemT > t) { S.gemT = t; S.finAt = t + 2.9; }
+    if (this.finReq && (S.finAt == null || t >= S.finAt)) { this.finReq = false; S.fin = t; S.nm = null; S.zt = 1;
       if (S.gem && S.gem.length) { let a = 1e9; S.gem.forEach((q) => { a = Math.min(a, q.ty); });
         S.zt = Math.max(1, Math.min(1.34, W * .46 / S.rg.rx, (S.pv[1] - H * .3) / Math.max(1, S.pv[1] - a))); }
       const ZX = (x) => S.pv[0] + (x - S.pv[0]) * S.zt, ZY = (y) => S.pv[1] - (S.pv[1] - y) * S.zt;
@@ -522,14 +537,14 @@ class Component extends DCLogic {
     const ringPos = (p) => { const th = p.th + (reduce ? 0 : S.oph), ex = G.rx * Math.cos(th) * (1 + p.rr * .03), ey = G.ry * Math.sin(th) * (1 + p.rr * .1);
       return [G.cx + ex * G.c - ey * G.s, G.cy + ex * G.s + ey * G.c, Math.sin(th)]; };
     const drawRing = (front) => { for (const p of S.ring) { const q = ringPos(p); if ((q[2] > 0) !== front) continue;
-      const kk = reduce ? 1 : ease(cl((t - .3 - p.j) / 2.4)), zq = zp(q[0], q[1]), x = p.sx + (zq[0] - p.sx) * kk, y = p.sy + (zq[1] - p.sy) * kk;
+      if (tg - .3 - p.j <= 0) continue; const kk = reduce ? 1 : ease(cl((tg - .3 - p.j) / 2.4)), zq = zp(q[0], q[1]), x = p.sx + (zq[0] - p.sx) * kk, y = p.sy + (zq[1] - p.sy) * kk;
       const al = p.a * (front ? 1 : .5) * (.7 + .3 * Math.sin(t * p.sp + p.ph)) * (.3 + .7 * kk) * (1 + .3 * bo); dot(x, y, p.r * (front ? 1 : .8), al); } };
     if (S.gem) {
       drawRing(false);
       if (S.gyb !== S.gem) { S.gyb = S.gem; S.gy0 = Math.min(...S.gem.map((q) => q.ty)); S.gy1 = Math.max(...S.gem.map((q) => q.ty)); }
       const wf = !S.nm && fe >= 0 && fe < 2.4 ? (fe - .1) / 1.45 : -9;
       for (const p of S.gem) {
-        const u = reduce ? 1 : cl((t - .4 - p.j) / 1.9); if (u <= 0) continue;
+        const u = reduce ? (tg >= 0 ? 1 : 0) : cl((tg - .4 - p.j) / 1.9); if (u <= 0) continue;
         const wq = (p.ty - S.gy0) / Math.max(1, S.gy1 - S.gy0), wb = wf > -9 ? Math.exp(-Math.pow((wq - wf) / .085, 2)) : 0;
         const kk = ease(u), m = 1 - kk;
         let mvv = 0; const zt = zp(p.tx, p.ty); let x = m * m * p.sx + 2 * m * kk * p.cxp + kk * kk * zt[0], y = m * m * p.sy + 2 * m * kk * p.cyp + kk * kk * zt[1];
@@ -750,7 +765,8 @@ class Component extends DCLogic {
     const tab = this.state.tab;
     const full = (v.name || '').trim().split(/\s+/).map(cap).join(' ') || 'Guest';
     return {
-      skyRef: this.skyRef, cd: this.countdown(), isIntro: s === 0 || tab !== 'event', notIntro: s !== 0, showSeam: true, seamCls: '',
+      skyRef: this.skyRef, cd: this.countdown(), isIntro: (s === 0 && !this.desk) || tab !== 'event', leftIntro: !!this.desk && s !== cfg.length - 1,
+      infoClsL: this.state.fast ? 'ink k0' : 'lateI', discClsL: this.state.fast ? 'ink k0' : 'lateL', descL: 'Artificial intelligence, advanced analytics and data are transforming the global luxury industry. In this interactive discussion, leaders from beauty, fashion, fragrance, jewelry and sportswear explore how technology is reshaping customer experience, personalization and competitive advantage, and what comes next for luxury in a digital marketplace.'.split(' ').map((w, k) => ({ w: w, cls: this.state.fast ? 'ink k' + Math.min(k, 13) : 'ink e' + Math.min(k, 51) })), notIntro: s !== 0, showSeam: true, seamCls: '',
       t1: chars('The Technology', 0), t2: chars('of Luxury', 14),
       thanks: 'You are warmly invited to a live conversation on the future of luxury. It takes less than a minute to reserve your seat.'.split(' ').map((w, k) => ({ w: w, cls: 'ink k' + Math.min(k, 13) })),
       desc: 'Artificial intelligence, advanced analytics and data are transforming the global luxury industry. In this interactive discussion, leaders from beauty, fashion, fragrance, jewelry and sportswear explore how technology is reshaping customer experience, personalization and competitive advantage, and what comes next for luxury in a digital marketplace.'.split(' ').map((w, k) => ({ w: w, cls: this.state.fast ? 'ink k' + Math.min(k, 13) : 'ink d' + Math.min(k + 1, 51) })),
