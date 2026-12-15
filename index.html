@@ -410,21 +410,35 @@ class Component extends DCLogic {
     while (pts.length > 34) pts.splice(Math.floor(Math.random() * pts.length), 1);
     return (this.gc[key] = pts);
   }
-  /** Letters on the sky part along the cursor's path, exactly like the diamond's stars, then flow back. */
+  /** A quick cut turns the letters it crosses into stars; the stars part exactly like the diamond's, then become letters again. */
   fx() {
     if (!this.desk || this.calm || !this.sky || !this.mag) return;
     const now = performance.now();
     if (!this.ltT || now - this.ltT > 400) {
       this.ltT = now;
-      this.lts = [...document.querySelectorAll('aside.sky .lt')].map((el) => { const o = el._o || (el._o = { x: 0, y: 0 }); const r = el.getBoundingClientRect(); return { el: el, o: o, cx: r.left + r.width / 2 - o.x, cy: r.top + r.height / 2 - o.y }; });
+      this.lts = [...document.querySelectorAll('aside.sky .lt')].map((el) => { const o = el._o || (el._o = { s: 0 }); const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+        return { el: el, o: o, cx: r.left + r.width / 2, cy: r.top + r.height / 2, hw: r.width / 2, hh: r.height / 2, ch: el.textContent, px: Math.round(parseFloat(cs.fontSize)), fam: cs.fontFamily, vis: r.width > 0 }; });
     }
-    const cr = this.sky.getBoundingClientRect();
+    const c = this.sky, cr = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), ctx = c.getContext('2d'), mag = this.mag, t = now / 1000;
+    let drew = false;
     for (const L of this.lts || []) {
-      const x = L.cx - cr.left, y = L.cy - cr.top, q = this.mag(x, y), dx = q[0] - x, dy = q[1] - y, o = L.o;
-      if (Math.abs(dx) < .05 && Math.abs(dy) < .05) { if (o.set) { L.el.style.transform = ''; o.set = false; o.x = o.y = 0; } continue; }
-      o.x = dx; o.y = dy; o.set = true;
-      L.el.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px)';
+      if (!L.vis || !L.ch.trim()) continue;
+      const x = L.cx - cr.left, y = L.cy - cr.top, o = L.o;
+      // How strongly the cut touches this letter: the diamond's own push, at its center and edges.
+      let hit = 0;
+      for (const q of [[0, 0], [-L.hw, 0], [L.hw, 0], [0, -L.hh * .6], [0, L.hh * .6]]) { const m = mag(x + q[0], y + q[1]); hit = Math.max(hit, Math.hypot(m[0] - x - q[0], m[1] - y - q[1])); }
+      const ts = Math.min(1, hit / 3);
+      if (ts < .01 && o.s < .01) { if (o.set) { L.el.style.opacity = ''; o.set = false; o.s = 0; } continue; }
+      o.s += (ts - o.s) * (ts > o.s ? .45 : .07);
+      L.el.style.opacity = Math.max(0, 1 - o.s * 1.6).toFixed(3); o.set = true;
+      if (!drew) { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drew = true; }
+      const pts = this.glyph(L.ch, L.px, L.fam), al0 = Math.min(1, o.s * 1.3);
+      for (const q of pts) {
+        const m = mag(x + q[0], y + q[1]), al = al0 * (.6 + .4 * Math.sin(t * 2.4 * q[3] + q[2]));
+        ctx.fillStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(m[0], m[1], .5 + .45 * q[3], 0, 6.283); ctx.fill();
+      }
     }
+    if (drew) ctx.restore();
   }
   drawSky(now) {
     const c = this.sky; if (!c) return;
