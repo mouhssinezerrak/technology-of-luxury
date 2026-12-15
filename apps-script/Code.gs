@@ -189,10 +189,14 @@ function starsFor_(id) {
   } catch (e) { return null; }
 }
 
-/** Runs every 10 minutes once reminders are on. Sends each email once, only inside its window. */
-function checkReminders() {
+/** Runs at each email's exact time (one trigger per email). Sends each email once, only inside its window.
+ *  If anything is left over (daily email limit, time limit, or an error), it tries again 10 minutes later. */
+function checkReminders(e) {
+  // The trigger that started this run has done its job; remove it so the list stays clean.
+  if (e && e.triggerUid) ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getUniqueId() === e.triggerUid) ScriptApp.deleteTrigger(t); });
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(5000)) return;
+  if (!lock.tryLock(5000)) { retryReminders_(); return; }
+  const t0 = Date.now(); let finished = false;
   try {
     const now = new Date();
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(REG);
@@ -208,7 +212,7 @@ function checkReminders() {
         if (!email || conf === 'DUPLICATE' || !(conf instanceof Date) || done) return;   // no email, duplicate, never confirmed, or already sent
         if (/^(Test|Sample)/i.test(String(r[COL.notes - 1]))) return;                   // test sign-ups already got everything; sample rows are not real people
         if (reg instanceof Date && reg > at) return;                                     // signed up after this email's time
-        if (MailApp.getRemainingDailyQuota() < 2) { left++; return; }                    // daily limit reached; the next run continues
+        if (MailApp.getRemainingDailyQuota() < 2 || Date.now() - t0 > 270000) { left++; return; } // daily or run-time limit; the retry continues
         const first = String(r[2]).trim() || 'there';
         sendTemplate_(email, first, step.file, step.subject, plain_(step.key, first),
           { noBcc: true, stars: step.key === 'thanks' ? starsFor_(String(r[0])) : null });
@@ -218,13 +222,29 @@ function checkReminders() {
       if (sent || left) report.push(step.subject + ': ' + sent + ' sent' + (left ? ', ' + left + ' waiting (daily email limit)' : ''));
     });
     if (report.length) MailApp.sendEmail(ALWAYS_BCC, 'Technology of Luxury: emails sent', report.join('\n') + '\n\nDetails are in the REGISTRATIONS sheet.');
-  } finally { lock.releaseLock(); }
+    finished = !report.some(function (r) { return / waiting /.test(r); });
+  } finally {
+    lock.releaseLock();
+    if (!finished) retryReminders_();
+  }
+}
+
+/** One more run in 10 minutes, but only while an email is still inside its window. */
+function retryReminders_() {
+  const now = Date.now();
+  const open = SEQUENCE.some(function (s) { const at = new Date(s.at).getTime(); return now >= at && now <= at + s.windowH * 3600000; });
+  if (open) ScriptApp.newTrigger('checkReminders').timeBased().after(10 * 60 * 1000).create();
 }
 
 function turnOnReminders() {
   turnOffReminders(true);
-  ScriptApp.newTrigger('checkReminders').timeBased().everyMinutes(10).create();
-  try { SpreadsheetApp.getUi().alert('Reminders are on. The script checks every 10 minutes and sends each email at its time.'); } catch (e) {}
+  // One trigger per email, at its exact time. Nothing runs in between.
+  const now = new Date(), tz = 'America/New_York', lines = [];
+  SEQUENCE.forEach(function (step) {
+    const at = new Date(step.at);
+    if (at > now) { ScriptApp.newTrigger('checkReminders').timeBased().at(at).create(); lines.push(Utilities.formatDate(at, tz, "EEEE, MMMM d, h:mm a") + ' ET'); }
+  });
+  try { SpreadsheetApp.getUi().alert('Reminders are on. Each email is scheduled for its exact time:\n\n' + lines.join('\n')); } catch (e) {}
 }
 
 function turnOffReminders(quiet) {
