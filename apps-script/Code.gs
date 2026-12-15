@@ -35,7 +35,7 @@ const SEQUENCE = [
   { key: 'week',   col: 10, at: '2027-04-08T14:00:00Z', windowH: 12,  file: 'reminder-1-week.html', subject: 'ONE WEEK UNTIL THE TECHNOLOGY OF LUXURY' },       // Apr 8, 10:00 AM ET
   { key: 'day',    col: 11, at: '2027-04-14T13:00:00Z', windowH: 10,  file: 'reminder-1-day.html',  subject: 'TOMORROW AT 2:00 PM ET: THE TECHNOLOGY OF LUXURY' }, // Apr 14, 9:00 AM ET
   { key: 'hour',   col: 12, at: '2027-04-15T17:00:00Z', windowH: 0.8, file: 'reminder-1-hour.html', subject: 'STARTING IN ONE HOUR: THE TECHNOLOGY OF LUXURY' },   // Apr 15, 1:00 PM ET
-  { key: 'thanks', col: 14, at: '2027-04-15T20:00:00Z', windowH: 24,  file: 'thank-you.html',       subject: 'THANK YOU FOR JOINING US: THE TECHNOLOGY OF LUXURY' } // Apr 15, 4:00 PM ET
+  { key: 'thanks', col: 14, at: '2027-04-16T14:00:00Z', windowH: 24,  file: 'thank-you.html',       subject: 'THANK YOU FOR JOINING US: THE TECHNOLOGY OF LUXURY' } // Apr 16, 10:00 AM ET, the day after
 ];
 // Google Drive folder with one star image per person, named by registration ID (REG-2027-001.jpg).
 // The website makes each picture at sign-up; the script saves it here (the folder is created on first use).
