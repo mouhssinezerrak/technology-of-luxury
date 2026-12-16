@@ -463,7 +463,7 @@ class Component extends DCLogic {
       const srcL = [...note.querySelectorAll('.lt')].map(letter).filter(Boolean).sort(order);
       note.querySelectorAll('.sig, .sigdraw').forEach((el) => { const r = el.getBoundingClientRect(); srcL.push({ el: el, line: true, pts: this.textPts(el, cr), top: r.top, left: r.left }); });
       const pool = [];
-      srcL.forEach((L, li) => { L.u = li / Math.max(1, srcL.length - 1); L.t = t0 + .45 * L.u; const ps = L.line ? L.pts : L.G.pts.map((q) => ({ x: L.x + q.x, y: L.y + q.y }));
+      srcL.forEach((L, li) => { L.u = li / Math.max(1, srcL.length - 1); L.t = t0 + .2 * L.u + R(0, .35); const ps = L.line ? L.pts : L.G.pts.map((q) => ({ x: L.x + q.x, y: L.y + q.y }));
         ps.sort(() => Math.random() - .5).forEach((q) => pool.push({ x: q.x, y: q.y, L: L })); });
       // Where it goes: every letter of the label and the paragraph, in reading order.
       const tgtL = [...disc.querySelectorAll('.lt')].map(letter).filter(Boolean).sort(order);
@@ -471,10 +471,11 @@ class Component extends DCLogic {
       tgtL.forEach((L) => { const ps = L.G.pts.slice().sort(() => Math.random() - .5), k = Math.max(3, Math.round(ps.length * f)); L.n = 0; L.k = Math.min(k, ps.length);
         for (let i = 0; i < L.k; i++) stars.push({ T: L, tx: L.x + ps[i].x, ty: L.y + ps[i].y, r: ps[i].r || R(.35, .75), a: ps[i].a || R(.88, 1) }); });
       const N = stars.length, P = pool.length;
-      stars.forEach((s, j) => { const src = pool[Math.min(P - 1, Math.floor(j * P / N + R(-12, 12) * P / N)) | 0] || pool[0];
-        s.sx = src.x; s.sy = src.y; s.dep = src.L.t + R(.02, .2); s.dur = R(.62, .95);
-        const mx = (s.sx + s.tx) / 2, my = (s.sy + s.ty) / 2, dx = s.tx - s.sx, dy = s.ty - s.sy, dl = Math.hypot(dx, dy) || 1, bend = R(-1, 1) * Math.min(70, dl * .35);
-        s.cx = mx - dy / dl * bend; s.cy = my + dx / dl * bend; s.arr = s.dep + s.dur; });
+      stars.forEach((s, j) => { const src = pool[Math.max(0, Math.min(P - 1, Math.floor(j * P / N + R(-.12, .12) * P)))] || pool[0];
+        s.sx = src.x; s.sy = src.y; s.dep = src.L.t + R(0, .3); s.dur = R(.6, 1.25);
+        const a1 = R(0, 6.283), b1 = R(18, 80) * Math.pow(Math.random(), .6), a2 = R(0, 6.283), b2 = R(10, 45);
+        s.c1x = s.sx + Math.cos(a1) * b1; s.c1y = s.sy + Math.sin(a1) * b1; s.c2x = s.tx + Math.cos(a2) * b2; s.c2y = s.ty + Math.sin(a2) * b2;
+        s.ez = R(.7, 1.4); s.arr = s.dep + s.dur; });
       const end = stars.reduce((m, s) => Math.max(m, s.arr), t0) + .3;
       this.mo = { srcL: srcL, tgtL: tgtL, stars: stars, end: end, disc: disc, dpr: dpr };
       return;
@@ -488,8 +489,8 @@ class Component extends DCLogic {
     M.tgtL.forEach((L) => { L.n = 0; });
     for (const s of M.stars) {
       if (t < s.dep - .2) continue;
-      const u = Math.min(1, Math.max(0, (t - s.dep) / s.dur)), e = io(u), w = 1 - e;
-      const x = w * w * s.sx + 2 * w * e * s.cx + e * e * s.tx, y = w * w * s.sy + 2 * w * e * s.cy + e * e * s.ty;
+      const u = Math.min(1, Math.max(0, (t - s.dep) / s.dur)), e = 1 - Math.pow(1 - Math.pow(u, s.ez), 2.2), w = 1 - e;
+      const x = w * w * w * s.sx + 3 * w * w * e * s.c1x + 3 * w * e * e * s.c2x + e * e * e * s.tx, y = w * w * w * s.sy + 3 * w * w * e * s.c1y + 3 * w * e * e * s.c2y + e * e * e * s.ty;
       let al = s.a * Math.min(1, (t - (s.dep - .2)) / .2);
       if (u >= 1) { s.T.n++; al *= Math.max(0, 1 - (t - s.arr) / .3); }
       if (al <= .01) continue;
