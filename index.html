@@ -118,8 +118,8 @@ button:focus-visible,input[type=checkbox]:focus-visible{outline:1px solid curren
 
 <sc-if value="{{leftIntro}}" hint-placeholder-val="{{ true }}">
 <div class="leftIntro">
-<sc-if value="{{slow}}" hint-placeholder-val="{{ true }}"><div class="vanishL" style="grid-area: 1 / 1; display: flex; flex-direction: column; gap: 28px"><p style="margin: 0; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.32"><sc-for list="{{thanks}}" as="w" hint-placeholder-count="12"><span class="{{w.cls}}"><sc-for list="{{w.ls}}" as="c" hint-placeholder-count="6"><span class="lt">{{c}}</span></sc-for></span> </sc-for></p><div style="align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><div class="ink sig" style="font-size: 17px">— Dr. James Gillespie, Host</div><span class="sigdraw" aria-hidden="true" style="font-family: 'Janelotus', cursive; font-weight: 400; font-size: clamp(54px, 4.6vw, 72px); color: #FFFFFF; margin-top: -26px; margin-right: -6px">James Gillespie</span></div></div></sc-if>
-<div style="grid-area: 1 / 1; position: relative; top: calc(135px - 10vh); display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 22px)">
+<sc-if value="{{slow}}" hint-placeholder-val="{{ true }}"><div class="vanishL noteL" style="grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; gap: 28px"><p style="margin: 0; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.32"><sc-for list="{{thanks}}" as="w" hint-placeholder-count="12"><span class="{{w.cls}}"><sc-for list="{{w.ls}}" as="c" hint-placeholder-count="6"><span class="lt">{{c}}</span></sc-for></span> </sc-for></p><div style="align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><div class="ink sig" style="font-size: 17px">— Dr. James Gillespie, Host</div><span class="sigdraw" aria-hidden="true" style="font-family: 'Janelotus', cursive; font-weight: 400; font-size: clamp(54px, 4.6vw, 72px); color: #FFFFFF; margin-top: -26px; margin-right: -6px">James Gillespie</span></div></div></sc-if>
+<div class="discL" style="grid-area: 1 / 1; position: relative; top: calc(135px - 10vh); display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 22px)">
 <div class="{{discClsL}}" style="font-size: 15px; letter-spacing: .05em; text-transform: uppercase"><sc-for list="{{discWords}}" as="wd" hint-placeholder-count="4"><span class="wd"><sc-for list="{{wd.ls}}" as="c" hint-placeholder-count="6"><span class="lt">{{c}}</span></sc-for></span> </sc-for></div>
 <p style="margin: 0; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.8"><sc-for list="{{descL}}" as="w" hint-placeholder-count="40"><span class="{{w.cls}}"><sc-for list="{{w.ls}}" as="c" hint-placeholder-count="6"><span class="lt">{{c}}</span></sc-for></span> </sc-for></p>
 </div>
@@ -403,6 +403,20 @@ class Component extends DCLogic {
     }
     this.skyRef = (el) => { this.sky = el; };
   }
+  // James's note starts on the same line as the discussion paragraph ("Artificial intelligence…").
+  alignNote() {
+    const n = document.querySelector('.noteL'), d = document.querySelector('.discL');
+    if (!n || !d) return;
+    const np = n.querySelector('p'), dp = d.querySelectorAll('p'), pp = dp[dp.length - 1];
+    if (!np || !pp) return;
+    const half = (el) => { const cs = getComputedStyle(el); return (parseFloat(cs.lineHeight) - parseFloat(cs.fontSize)) / 2; };
+    const cur = parseFloat(n.style.top) || 0;
+    let want = (d.offsetTop + pp.offsetTop + half(pp)) - (n.offsetTop - cur + np.offsetTop + half(np));
+    // On short screens, stop before the signature reaches the horizon above the countdown.
+    const cdw = document.querySelector('.cdWrap');
+    if (cdw) { const room = cdw.getBoundingClientRect().top - 80 - (n.getBoundingClientRect().bottom - cur); want = Math.min(want, Math.max(0, room)); }
+    if (Math.abs(want - cur) > .5) n.style.top = Math.round(want) + 'px';
+  }
   componentDidMount() {
     this.clock = setInterval(() => this.setState({ now: Date.now() }), 1000);
     this.t0 = performance.now();
@@ -411,7 +425,7 @@ class Component extends DCLogic {
     this.cp = null; this.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     document.addEventListener('pointermove', (e) => { this.cp = { x: e.clientX, y: e.clientY, t: performance.now(), in: !!(e.target && e.target.closest && e.target.closest('aside.sky')) && e.pointerType !== 'touch' }; });
     document.addEventListener('pointerleave', () => { this.cp = null; });
-    const loop = (now) => { this.raf = requestAnimationFrame(loop); this.drawSky(now); this.fx(); };
+    const loop = (now) => { this.raf = requestAnimationFrame(loop); this.drawSky(now); this.fx(); if (!(now - (this.alT || -1e9) < 250)) { this.alT = now; this.alignNote(); } };
     this.raf = requestAnimationFrame(loop);
   }
   componentWillUnmount() { clearTimeout(this.timer); clearInterval(this.clock); cancelAnimationFrame(this.raf); }
